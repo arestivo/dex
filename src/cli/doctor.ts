@@ -4,7 +4,12 @@
  * so it needs no content folder. Returns the exit code (1 if anything is missing).
  */
 import { ENGINE_ROOT } from '../core/config.ts'
-import { findProgram, missingTexFiles, TEX_PROGRAMS } from '../core/diagrams/toolchain.ts'
+import {
+  ENGINE_HAS_NIX_SHELL,
+  findProgram,
+  missingTexFiles,
+  TEX_PROGRAMS,
+} from '../core/diagrams/toolchain.ts'
 import { locateChromium } from './browser.ts'
 
 const MIN_NODE = 24
@@ -23,19 +28,27 @@ export interface DoctorItem {
 export interface DoctorEnvironment {
   readonly env: NodeJS.ProcessEnv
   readonly nodeVersion: string
+  /** Whether to offer the engine's Nix shell (default: whether it has one; an npm install has none). */
+  readonly nixShell?: boolean
 }
 
 const NIX_SHELL = `run dex inside the engine's Nix shell, which has everything: nix develop ${ENGINE_ROOT}`
 
-const TEX_INSTALL = [
-  `Nix: ${NIX_SHELL}`,
-  'Debian/Ubuntu: sudo apt install texlive-xetex texlive-latex-recommended texlive-latex-extra texlive-pictures texlive-fonts-extra dvisvgm',
-  'Fedora: sudo dnf install texlive-xetex texlive-fontspec texlive-standalone texlive-pgf texlive-pgfplots texlive-fira texlive-dvisvgm',
-  'macOS: MacTeX (brew install --cask mactex-no-gui), or BasicTeX plus: sudo tlmgr install standalone pgf pgfplots fontspec fira dvisvgm',
-].join('\n')
+const texInstall = (nixShell: boolean): string =>
+  [
+    ...(nixShell ? [`Nix: ${NIX_SHELL}`] : []),
+    'Debian/Ubuntu: sudo apt install texlive-xetex texlive-latex-recommended texlive-latex-extra texlive-pictures texlive-fonts-extra dvisvgm',
+    'Fedora: sudo dnf install texlive-xetex texlive-fontspec texlive-standalone texlive-pgf texlive-pgfplots texlive-fira texlive-dvisvgm',
+    'Arch: sudo pacman -S texlive-xetex texlive-latexrecommended texlive-latexextra texlive-pictures texlive-fontsextra texlive-binextra',
+    'macOS: MacTeX (brew install --cask mactex-no-gui), or BasicTeX plus: sudo tlmgr install standalone pgf pgfplots fontspec fira dvisvgm',
+  ].join('\n')
 
 /** Checks every tool; pure apart from looking at the file system. */
-export function doctorItems({ env, nodeVersion }: DoctorEnvironment): DoctorItem[] {
+export function doctorItems({
+  env,
+  nodeVersion,
+  nixShell = ENGINE_HAS_NIX_SHELL,
+}: DoctorEnvironment): DoctorItem[] {
   const path = env.PATH ?? ''
   const items: DoctorItem[] = []
 
@@ -45,10 +58,10 @@ export function doctorItems({ env, nodeVersion }: DoctorEnvironment): DoctorItem
     status: major >= MIN_NODE ? 'ok' : 'missing',
     detail: nodeVersion,
     neededFor: 'every command',
-    fix: `Install Node.js ${MIN_NODE} or later (https://nodejs.org), or ${NIX_SHELL}.`,
+    fix: `Install Node.js ${MIN_NODE} or later (https://nodejs.org)${nixShell ? `, or ${NIX_SHELL}` : ''}.`,
   })
 
-  const chromium = locateChromium(env)
+  const chromium = locateChromium(env, nixShell)
   items.push({
     name: 'Chromium',
     status: 'path' in chromium ? 'ok' : 'missing',
@@ -63,7 +76,7 @@ export function doctorItems({ env, nodeVersion }: DoctorEnvironment): DoctorItem
     status: programs.length === 0 ? 'ok' : 'missing',
     detail: programs.length === 0 ? TEX_PROGRAMS.join(', ') : `missing ${programs.join(', ')}`,
     neededFor: 'drawing new diagrams',
-    fix: `Install TeX with XeLaTeX and dvisvgm:\n${TEX_INSTALL}`,
+    fix: `Install TeX with XeLaTeX and dvisvgm:\n${texInstall(nixShell)}`,
   })
 
   if (programs.length > 0) {
@@ -91,7 +104,7 @@ export function doctorItems({ env, nodeVersion }: DoctorEnvironment): DoctorItem
           ? 'standalone, pgf, fontspec, fira'
           : `missing ${files.map(({ file, package: name }) => `${file} (package ${name})`).join(', ')}`,
       neededFor: 'drawing new diagrams',
-      fix: `Install the TeX packages ${packages.join(', ')}:\n${TEX_INSTALL}`,
+      fix: `Install the TeX packages ${packages.join(', ')}:\n${texInstall(nixShell)}`,
     })
   }
   return items

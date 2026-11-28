@@ -84,7 +84,11 @@ docs/                      authoring.md (the format), layouts.md, themes.md (mak
 scaffold/                  what `dex init` writes into content folders (AGENTS.block.md, skills/, example/ the sample deck,
                            example-cache/ its pre-rendered diagrams), layout/ and theme/ for `dex new`
 .github/workflows/pages.yml  publishes the sample deck to GitHub Pages on every push to main
-scripts/                   maintainer tools (example-cache.ts: re-render the sample deck's diagrams; needs TeX)
+.github/workflows/release.yml  publishes the npm package on a version tag (see "Releasing")
+scripts/                   maintainer tools: example-cache.ts (re-render the sample deck's diagrams; needs TeX),
+                           pack.ts (stage the npm package in .pack/), smoke-package.ts (install and run it)
+tsconfig.pack.json         compiles the Node code to JavaScript for the package (Node won't strip types in node_modules)
+(.pack/)                   the staged npm package: git-ignored
 tests/core, tests/client   unit tests (Vitest; client tests use happy-dom)
 tests/e2e                  browser tests against the built site
 tests/fixtures             committed content folders for tests (viewer/ feeds the e2e suite)
@@ -102,7 +106,7 @@ Use the Nix dev shell (`nix develop`) for Node 24, pnpm, Chromium and TeX (XeLaT
 dex <dev|build|preview|check|fit> [--folder <dir>] [--dist <dir>] [--port <n>] [slug...]
 ```
 
-From anywhere: `node <engine>/src/cli/main.ts …` (or an alias). In this repository, the `pnpm` scripts run it with the repository root as the content folder:
+Installed from npm (`npm install -g dex-slides`), it is `dex`; from a clone, `node <engine>/src/cli/main.ts …` (or an alias). In this repository, the `pnpm` scripts run it with the repository root as the content folder:
 
 | Command | What it does |
 | --- | --- |
@@ -117,10 +121,23 @@ From anywhere: `node <engine>/src/cli/main.ts …` (or an alias). In this reposi
 | `pnpm lint` / `pnpm format` | Biome check / apply fixes |
 | `pnpm verify` | typecheck + lint + test + check and build of the fixture deck (no real content needed) |
 | `pnpm scaffold:example-cache` | re-render the sample deck's diagram for every built-in theme (needs TeX) |
+| `pnpm pack:stage` | stage the npm package in `.pack/`: Node code compiled to JS, engine folders copied |
+| `pnpm test:package` | pack it, install it in a temporary prefix and run `dex` from it without TeX (needs the npm registry) |
 
 Chromium comes from `CHROMIUM_PATH` or `PATH`. Nothing downloads browsers. TeX comes from `PATH` and is only needed to render diagrams that are not in a content folder's `.dex/cache/`. TeX-dependent tests skip (with a reason) when it is missing, so run `nix develop -c pnpm test` to exercise them.
 
 **Definition of done**: `pnpm verify` passes. Viewer, CSS or layout changes also need `pnpm test:e2e`, plus `dex fit` on real content when available. Deck changes need `dex check` and `dex fit` clean in their content folder.
+
+## Releasing
+
+The engine is published to npm as **`dex-slides`** (the command is `dex`). The package is not the repository: `scripts/pack.ts` stages it in `.pack/` with the same layout, compiling `src/{cli,core,build,shared}` to JavaScript (Node refuses to strip types under `node_modules`) and copying the viewer (`src/client`, `src/shared`) as TypeScript for Vite. So:
+
+- Runtime dependencies of the command belong in `dependencies`, never `devDependencies`.
+- A new engine folder the command reads at run time must be added to `COPIED` in `scripts/pack.ts`.
+- Don't build `.ts` file paths at run time in Node code (they don't exist in the package), except the viewer entry Vite serves.
+- Run `pnpm test:package` after changing any of the above.
+
+To release: bump `version` in `package.json`, commit, `git tag v<version>`, push the commit and the tag. `.github/workflows/release.yml` runs `verify`, `test:e2e` and `test:package`, then publishes with provenance (npm trusted publishing, or an `NPM_TOKEN` secret). Agents release only when asked.
 
 ## ⚠️ Safety: Biome and assets
 

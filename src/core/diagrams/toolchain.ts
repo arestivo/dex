@@ -3,8 +3,20 @@
  * File-system and process access: one of the I/O modules of `core/`.
  */
 import { execFileSync } from 'node:child_process'
-import { accessSync, constants } from 'node:fs'
+import { accessSync, constants, existsSync } from 'node:fs'
 import { basename, delimiter, join } from 'node:path'
+import { ENGINE_ROOT } from '../config.ts'
+
+/**
+ * Whether the engine has its Nix dev shell, which provides every tool: a clone
+ * does, an installed npm package (which ships no flake.nix) doesn't.
+ */
+export const ENGINE_HAS_NIX_SHELL = existsSync(join(ENGINE_ROOT, 'flake.nix'))
+
+/** The end of an install hint that offers the Nix shell, when there is one. */
+export function nixShellHint(nixShell: boolean): string {
+  return nixShell ? ", or run dex inside the engine's Nix shell (nix develop)" : ''
+}
 
 export const TEX_PROGRAMS = ['xelatex', 'dvisvgm'] as const
 

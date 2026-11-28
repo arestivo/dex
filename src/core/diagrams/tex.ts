@@ -16,6 +16,7 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { promisify } from 'node:util'
+import { ENGINE_HAS_NIX_SHELL, nixShellHint } from './toolchain.ts'
 import { BLOCK_FILE, PALETTE_FILE, wrapperTex } from './wrapper.ts'
 
 const run = promisify(execFile)
@@ -107,27 +108,34 @@ export async function compileTikz(job: TexJob): Promise<TexResult> {
  * When that error is the "Emergency stop" TeX gives up with, the message is
  * the `!` error before it, which says what went wrong (e.g. a missing file).
  */
-export function parseTexLog(log: string, inputs: ReadonlyMap<number, string>): TexError {
+export function parseTexLog(
+  log: string,
+  inputs: ReadonlyMap<number, string>,
+  nixShell: boolean = ENGINE_HAS_NIX_SHELL,
+): TexError {
   const match = /^(?:\.\/)?([^\s:]+\.tex):(\d+): (.+)$/m.exec(log)
   const bang = /^! (.+)$/m.exec(log)
   if (!match?.[1] || !match[2] || !match[3]) {
     return {
       file: 'block',
-      message: explain(bang?.[1] ?? 'TeX failed without an error message (see the TeX log).'),
+      message: explain(
+        bang?.[1] ?? 'TeX failed without an error message (see the TeX log).',
+        nixShell,
+      ),
     }
   }
   const cause =
     match[3].startsWith('Emergency stop') && bang?.[1] !== undefined && bang.index < match.index
       ? bang[1]
       : match[3]
-  return locate(match[1], Number(match[2]), explain(cause), inputs)
+  return locate(match[1], Number(match[2]), explain(cause, nixShell), inputs)
 }
 
 /** Adds how to fix a file TeX can't find: it is almost always a missing package. */
-function explain(message: string): string {
+function explain(message: string, nixShell: boolean): string {
   const file = /File `([^']+)' not found/.exec(message)?.[1]
   if (file === undefined) return message
-  return `${message} Install the TeX package that provides ${file} (\`dex doctor\` checks the ones Dex needs), or run dex inside the engine's Nix shell (nix develop).`
+  return `${message} Install the TeX package that provides ${file} (\`dex doctor\` checks the ones Dex needs)${nixShellHint(nixShell)}.`
 }
 
 function locate(

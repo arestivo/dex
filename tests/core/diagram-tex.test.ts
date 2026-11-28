@@ -83,6 +83,10 @@ describe('parseTexLog', () => {
         /^LaTeX Error: File `nosuchpkg\.sty' not found\. Install the TeX package that provides nosuchpkg\.sty .*nix develop/,
       ),
     })
+    // An installed package has no Nix shell to offer.
+    const installed = parseTexLog(log, inputs, false)
+    expect(installed.message).toMatch(/Install the TeX package that provides nosuchpkg\.sty/)
+    expect(installed.message).not.toMatch(/nix/i)
   })
 
   it('reports a missing class at the block', () => {

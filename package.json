@@ -1,8 +1,26 @@
 {
-  "name": "dex",
+  "name": "dex-slides",
   "version": "0.1.0",
   "private": true,
-  "description": "Dex: a Markdown slide engine with stable, deep-linkable slides.",
+  "description": "Dex: Markdown slide decks with permanent, deep-linkable slides, built to work with AI agents.",
+  "keywords": [
+    "slides",
+    "markdown",
+    "presentation",
+    "deck",
+    "static-site",
+    "agents"
+  ],
+  "license": "MIT",
+  "author": "André Restivo",
+  "homepage": "https://github.com/arestivo/dex#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arestivo/dex.git"
+  },
+  "bugs": {
+    "url": "https://github.com/arestivo/dex/issues"
+  },
   "type": "module",
   "bin": {
     "dex": "src/cli/main.ts"
@@ -23,7 +41,9 @@
     "verify": "pnpm typecheck && pnpm lint && pnpm test && node src/cli/main.ts check --folder tests/fixtures/viewer && node src/cli/main.ts build --folder tests/fixtures/viewer --dist node_modules/.cache/verify-site",
     "check:fit": "node src/cli/main.ts fit",
     "test:e2e": "vitest run --project e2e",
-    "scaffold:example-cache": "node scripts/example-cache.ts"
+    "scaffold:example-cache": "node scripts/example-cache.ts",
+    "pack:stage": "node scripts/pack.ts",
+    "test:package": "node scripts/smoke-package.ts"
   },
   "dependencies": {
     "@fontsource/fira-mono": "^5.3.0",
@@ -37,6 +57,7 @@
     "mdast-util-directive": "^3.2.1",
     "mdast-util-to-hast": "^13.2.2",
     "mdast-util-to-string": "^4.0.0",
+    "playwright-core": "^1.65.1",
     "remark-directive": "^4.0.0",
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
@@ -44,6 +65,7 @@
     "unified": "^11.0.5",
     "unist-util-visit": "^5.2.0",
     "vfile": "^6.0.3",
+    "vite": "^8.3.8",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
@@ -53,9 +75,7 @@
     "@types/node": "^26.6.10",
     "@types/unist": "^3.0.3",
     "happy-dom": "^21.0.4",
-    "playwright-core": "^1.65.1",
     "typescript": "^7.0.2",
-    "vite": "^8.3.8",
     "vitest": "^5.1.1"
   }
 }

@@ -13,6 +13,7 @@ import { runFit } from './fit.ts'
 import { runInit } from './init.ts'
 import { runNew } from './new.ts'
 import { runShot } from './shot.ts'
+import { engineVersion } from './version.ts'
 
 const USAGE = `Usage: dex <command> [options] [args...]
 
@@ -36,6 +37,7 @@ Options:
   --theme <name>        with init: the folder's default theme, written to dex.yaml
   --publish-notes       with build: publish every deck's speaker notes (private by default)
   --list                with docs: list the topics
+  -v, --version         print the version of Dex
   -h, --help            show this help
 `
 
@@ -53,8 +55,14 @@ async function main(argv: readonly string[]): Promise<number> {
       'publish-notes': { type: 'boolean' },
       list: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
+      version: { type: 'boolean', short: 'v' },
     },
   })
+
+  if (values.version) {
+    console.log(engineVersion())
+    return 0
+  }
 
   const [command, ...args] = positionals
   if (values.help || command === undefined) {

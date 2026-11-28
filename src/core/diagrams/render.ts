@@ -17,7 +17,14 @@ import { join, relative, sep } from 'node:path'
 import type { ModeColour } from '../model.ts'
 import { MODES, type Mode, paletteTex, parseColourTokens } from './palette.ts'
 import { compileTikz, type TexError, type TexJob, type TexResult } from './tex.ts'
-import { describeMissingTex, type MissingTex, missingTex, texComplete } from './toolchain.ts'
+import {
+  describeMissingTex,
+  ENGINE_HAS_NIX_SHELL,
+  type MissingTex,
+  missingTex,
+  nixShellHint,
+  texComplete,
+} from './toolchain.ts'
 import { WRAPPER_VERSION } from './wrapper.ts'
 
 export const CACHE_DIR = join('.dex', 'cache', 'diagrams')
@@ -52,6 +59,8 @@ export interface TexRendererOptions {
   readonly compile?: (job: TexJob) => Promise<TexResult>
   /** PATH used to look for TeX (tests). */
   readonly path?: string
+  /** Whether hints may offer the engine's Nix shell (default: whether it has one). */
+  readonly nixShell?: boolean
   readonly concurrency?: number
 }
 
@@ -118,7 +127,7 @@ export function createTexRenderer(options: TexRendererOptions): DiagramRenderer 
         return {
           error: {
             file: 'block',
-            message: `This diagram is not rendered yet, and rendering needs TeX: ${describeMissingTex(missing)}. Install them (see the README, "Requirements"; \`dex doctor\` checks everything), or run dex inside the engine's Nix shell (nix develop).`,
+            message: `This diagram is not rendered yet, and rendering needs TeX: ${describeMissingTex(missing)}. Install them (see "Install" in the Dex README; \`dex doctor\` checks everything)${nixShellHint(options.nixShell ?? ENGINE_HAS_NIX_SHELL)}.`,
           },
         }
       }

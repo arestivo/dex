@@ -5,14 +5,17 @@
  */
 import { existsSync } from 'node:fs'
 import type { Page } from 'playwright-core'
-import { findProgram } from '../core/diagrams/toolchain.ts'
+import { ENGINE_HAS_NIX_SHELL, findProgram } from '../core/diagrams/toolchain.ts'
 
 const CANDIDATES = ['chromium', 'chromium-browser', 'google-chrome', 'google-chrome-stable']
 
 export type ChromiumLookup = { readonly path: string } | { readonly problem: string }
 
 /** Finds Chromium (`CHROMIUM_PATH`, then PATH) without throwing. */
-export function locateChromium(env: NodeJS.ProcessEnv = process.env): ChromiumLookup {
+export function locateChromium(
+  env: NodeJS.ProcessEnv = process.env,
+  nixShell: boolean = ENGINE_HAS_NIX_SHELL,
+): ChromiumLookup {
   const fromEnv = env.CHROMIUM_PATH
   if (fromEnv) {
     if (existsSync(fromEnv)) return { path: fromEnv }
@@ -23,7 +26,7 @@ export function locateChromium(env: NodeJS.ProcessEnv = process.env): ChromiumLo
     if (path !== undefined) return { path }
   }
   return {
-    problem: `No Chromium found on PATH (looked for ${CANDIDATES.join(', ')}). Install one (the Nix dev shell provides it) or set CHROMIUM_PATH.`,
+    problem: `No Chromium found on PATH (looked for ${CANDIDATES.join(', ')}). Install Chromium or Google Chrome${nixShell ? " (the engine's Nix shell, nix develop, provides one)" : ''}, or set CHROMIUM_PATH to a browser.`,
   }
 }
 

@@ -35,6 +35,17 @@ describe('dex --help', () => {
   })
 })
 
+describe('dex --version', () => {
+  it('prints the version from package.json', async () => {
+    const { version } = JSON.parse(readFileSync(join(PROJECT_ROOT, 'package.json'), 'utf8'))
+    for (const flag of ['--version', '-v']) {
+      const { code, stdout } = await runDex(tmpdir(), flag)
+      expect(code).toBe(0)
+      expect(stdout.trim()).toBe(version)
+    }
+  })
+})
+
 describe('dex doctor', () => {
   it('reports the tools, exiting non-zero only when something is missing', async () => {
     const { code, stdout } = await runDex(tmpdir(), 'doctor')

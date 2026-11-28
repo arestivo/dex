@@ -16,9 +16,20 @@ You can also write decks by hand: it's Markdown, and everything works the same w
 
 ## Install
 
-This repository is the engine; your decks live in their own folder. Dex needs **Node.js 24 or later** and **pnpm**. **Chromium** is used by `dex fit` and `dex shot`, and **TeX** only to draw new TikZ diagrams: skip either if you don't need it (see [Requirements](#requirements)).
+Dex needs **Node.js 24 or later**. With it:
 
-### 1. Install the tools
+```sh
+npm install -g dex-slides
+dex doctor           # checks Node.js, Chromium and TeX, and says how to fix what is missing
+```
+
+The package is called `dex-slides`; the command it installs is `dex`. If `npm install -g` needs root on your system, run it with `sudo`, or give npm a folder of your own first (`npm config set prefix ~/.local`, with `~/.local/bin` on your `PATH`).
+
+**Updating:** `npm update -g dex-slides`, then run `dex init` again in each content folder, to refresh its agent instructions and skills. `dex --version` says which version you have.
+
+### Node.js, Chromium and TeX
+
+**Chromium** is used by `dex fit` and `dex shot`, and **TeX** only to draw new TikZ diagrams: skip either if you don't need it (see [Requirements](#requirements)).
 
 **Debian / Ubuntu**
 
@@ -28,7 +39,7 @@ sudo apt install texlive-xetex texlive-latex-recommended texlive-latex-extra \
   texlive-pictures texlive-fonts-extra dvisvgm    # TeX; texlive-fonts-extra is large (Fira lives there)
 ```
 
-Their Node.js is older than 24: install it from [nodejs.org/en/download](https://nodejs.org/en/download) (it gives the commands for nvm or NodeSource), then `npm install -g pnpm`.
+Their Node.js is older than 24: install it from [nodejs.org/en/download](https://nodejs.org/en/download) (it gives the commands for nvm or NodeSource).
 
 **Fedora**
 
@@ -36,38 +47,26 @@ Their Node.js is older than 24: install it from [nodejs.org/en/download](https:/
 sudo dnf install nodejs chromium       # check that node --version is 24 or later
 sudo dnf install texlive-xetex texlive-fontspec texlive-standalone texlive-pgf \
   texlive-pgfplots texlive-fira texlive-dvisvgm   # TeX
-sudo npm install -g pnpm
 ```
 
 **Arch Linux** (and Manjaro, EndeavourOS)
 
 ```sh
-sudo pacman -S nodejs pnpm chromium
+sudo pacman -S nodejs npm chromium
 sudo pacman -S texlive-xetex texlive-latexrecommended texlive-latexextra \
   texlive-pictures texlive-fontsextra texlive-binextra   # TeX (dvisvgm is in binextra)
 ```
 
-**Nix** (any distribution, or NixOS): nothing to install by hand. `nix develop`, run in the clone below, opens a shell with Node, pnpm, Chromium and TeX.
-
 **macOS**
 
 ```sh
-brew install node pnpm
+brew install node
 brew install --cask google-chrome      # then set CHROMIUM_PATH (see below)
 brew install --cask mactex-no-gui      # TeX; or BasicTeX plus:
                                        # sudo tlmgr install standalone pgf pgfplots fontspec fira dvisvgm
 ```
 
 Dex looks for `chromium`, `chromium-browser`, `google-chrome` or `google-chrome-stable` on your `PATH`. For any other browser path, set `CHROMIUM_PATH`, for example `export CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"` on macOS.
-
-### 2. Install Dex
-
-```sh
-git clone <this repository> dex && cd dex
-pnpm install
-alias dex="node $PWD/src/cli/main.ts"   # add this to your shell profile
-dex doctor           # checks Node.js, Chromium and TeX, and says how to fix what is missing
-```
 
 ## Quick start
 
@@ -197,7 +196,7 @@ Copy `dist/` to any web server, at any path: all links are relative. The built s
 
 - **Colours.** `dex docs themes` lists the colour themes. Set the folder's default in `dex.yaml` (`theme: forest`, or `dex init --theme forest`), or one deck's with `theme:` in its front matter. `dex new theme <name>` makes your own.
 - **Layouts.** See [Layouts](#layouts): `dex new layout <name>` makes one for the whole folder, `--deck <slug>` for one deck.
-- **Updating Dex.** After pulling a new version of the engine, run `dex init` again in your folder. It refreshes the agent instructions and skills, and leaves your decks, your `dex.yaml` and your own notes in `AGENTS.md` alone.
+- **Updating Dex.** After `npm update -g dex-slides`, run `dex init` again in your folder. It refreshes the agent instructions and skills, and leaves your decks, your `dex.yaml` and your own notes in `AGENTS.md` alone.
 
 ## Coming from remark.js
 
@@ -209,8 +208,8 @@ What you need depends on what you do:
 
 | To… | You need |
 | --- | --- |
-| build, preview and check decks (including decks whose diagrams are already in `.dex/cache/`) | Node.js ≥ 24 and pnpm |
-| run `dex fit`, `dex shot` or the e2e tests | Chromium (found on `PATH`, or set `CHROMIUM_PATH`) |
+| build, preview and check decks (including decks whose diagrams are already in `.dex/cache/`) | Node.js ≥ 24 |
+| run `dex fit` or `dex shot` | Chromium (found on `PATH`, or set `CHROMIUM_PATH`) |
 | draw **new or changed** TikZ diagrams | XeLaTeX and dvisvgm, with the TeX packages `standalone`, `pgf`, `fontspec` and `fira` (`pgfplots` for charts) |
 
 Readers of the built site need nothing: diagrams are plain SVG, and the Fira fonts are bundled. [Install](#install) has the commands for each system.
@@ -219,4 +218,13 @@ Readers of the built site need nothing: diagrams are plain SVG, and the Fira fon
 
 ## Working on Dex
 
-This repository is only the engine. [AGENTS.md](AGENTS.md) explains its structure, commands, conventions and the OpenSpec workflow behind every change. Inside it, `pnpm dev`, `pnpm check:decks` and `pnpm build` use the repository itself as a content folder (its `decks/` and `dist/` are git-ignored), and `pnpm verify` and `pnpm test:e2e` run the checks.
+This repository is only the engine. To change it, work from a clone, which runs the TypeScript sources directly:
+
+```sh
+git clone https://github.com/arestivo/dex.git && cd dex
+nix develop          # Node, pnpm, Chromium and TeX; or install them yourself (see Install, plus pnpm)
+pnpm install
+alias dex="node $PWD/src/cli/main.ts"   # this clone's dex, instead of the installed one
+```
+
+[AGENTS.md](AGENTS.md) explains the engine's structure, commands, conventions, the OpenSpec workflow behind every change, and how releases are published. Inside the clone, `pnpm dev`, `pnpm check:decks` and `pnpm build` use the repository itself as a content folder (its `decks/` and `dist/` are git-ignored); `pnpm verify`, `pnpm test:e2e` and `pnpm test:package` (the npm package, installed in a temporary folder) run the checks.

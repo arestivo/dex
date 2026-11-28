@@ -139,6 +139,13 @@ describe('diagram cache', () => {
         ),
       },
     })
+    // An installed package has no Nix shell to offer.
+    const installed = createTexRenderer({ root, tokensCss, path: '', nixShell: false })
+    const [without] = await installed('talk', [A])
+    expect(without).toEqual({
+      error: { file: 'block', message: expect.stringMatching(/needs TeX: .*README/) },
+    })
+    expect(JSON.stringify(without)).not.toMatch(/nix/i)
   })
 
   it('does not cache failures', async () => {

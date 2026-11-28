@@ -1,0 +1,45 @@
+# Publishes the npm package `dex-slides` when a version tag is pushed:
+#   bump "version" in package.json, commit, `git tag v<version>`, push the tag.
+# It runs every test first, then publishes the package staged in .pack/
+# (scripts/pack.ts) with provenance. Authentication: npm trusted publishing
+# (configure it for this workflow on npmjs.com), or an NPM_TOKEN secret.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - name: Check that the tag matches package.json
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match version $version in package.json."
+            exit 1
+          fi
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm verify
+      # The e2e tests and the smoke test use the runner's Google Chrome; the
+      # tests that need TeX skip themselves.
+      - run: pnpm test:e2e
+      - run: pnpm test:package
+      - name: Publish
+        run: npm publish .pack --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

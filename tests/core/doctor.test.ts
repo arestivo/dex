@@ -73,6 +73,17 @@ describe('dex doctor', () => {
     expect(formatDoctor(items)).toContain('1 missing.')
   })
 
+  it('offers the Nix shell only when the engine has one (an npm install has none)', () => {
+    const environment = { env: { PATH: bin, CHROMIUM_PATH: undefined }, nodeVersion: '22.0.0' }
+    const withNix = formatDoctor(doctorItems({ ...environment, nixShell: true }))
+    expect(withNix).toMatch(/nix develop/)
+    const installed = formatDoctor(doctorItems({ ...environment, nixShell: false }))
+    expect(installed).toContain('Install Node.js 24 or later')
+    expect(installed).toMatch(/Chromium, for dex fit, dex shot:\n.*CHROMIUM_PATH/)
+    expect(installed).toContain('sudo apt install')
+    expect(installed).not.toMatch(/nix/i)
+  })
+
   it('rejects Node.js older than 24', () => {
     expect(statuses(check({}, '22.11.0'))['Node.js']).toBe('missing')
   })
