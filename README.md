@@ -159,9 +159,20 @@ Run `dex dev` and open the deck, or open the built site. Press `?` for the short
 
 Swipe left/right on touch screens. The 🔗 button copies a link to the current slide.
 
-**Two screens:** put the deck window on the projector and press `s`. The presenter window shows the current and next slides, your notes, a timer and the clock, and drives the deck window.
+### Presenter view
 
-**Speaker notes are private.** `dex dev` shows them, but `dex build` leaves them out unless you publish them (`publishNotes: true` in a deck or in `dex.yaml`, or `dex build --publish-notes`).
+Put the deck window on the projector and press `s`. A second window opens, for you only:
+
+<img src="docs/images/presenter.png" alt="The presenter window: the current slide with its remaining steps shown faintly, the next slide, the speaker notes, and a bar with the position (slide 10 of 14, step 2 of 4), a timer with Pause and Reset, and the clock.">
+
+- **the current slide**, with the steps still to come shown faintly, so you know what's next;
+- **the next slide**, as the audience will first see it;
+- **your speaker notes**;
+- **where you are** (slide and step), **a timer** that starts when you first move, with Pause and Reset, and **the clock**.
+
+Both windows stay on the same slide and step, and every key works in either, so you can drive the talk from the presenter window. `b` there blanks the projector, and the presenter window says so until you bring the slide back. Try it on the [live tour](https://arestivo.github.io/dex/example/#presenting).
+
+**Speaker notes are private.** `dex dev` shows them, but `dex build` leaves them out unless you publish them (`publishNotes: true` in a deck or in `dex.yaml`, or `dex build --publish-notes`). Without them, the presenter window of a built site still works, and says the notes aren't published.
 
 ## Checking
 

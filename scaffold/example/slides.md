@@ -340,7 +340,11 @@ Rendered diagrams are cached in `.dex/cache/`: commit that folder, and building 
 | `?` | every shortcut |
 
 :::notes
-The presenter window and this one stay on the same slide: you can drive the talk from either.
+Press `s` now to open the presenter window. It shows this slide and the next one, these notes, the slide and step you're on, a timer and the clock. The timer starts when you first move, with Pause and Reset beside it.
+
+On a slide with steps, the steps still to come show faintly there, and the next slide appears as the audience will first see it: try it on the Steps slide.
+
+Both windows stay on the same slide and step, and every key works in either. Put this window on the projector and drive the talk from the other one: `b` there blanks this screen, and the presenter window says so until you bring the slide back.
 :::
 
 ---
