@@ -1,0 +1,51 @@
+# Publishes the sample deck (scaffold/example) to GitHub Pages, so the README
+# can link to a live tour of Dex. It builds exactly what `dex init` gives a new
+# user; the diagrams come pre-rendered from scaffold/example-cache, so no TeX.
+name: Sample deck
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build the sample deck
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          node src/cli/main.ts init --folder "$RUNNER_TEMP/site"
+          node src/cli/main.ts build --folder "$RUNNER_TEMP/site" --dist "$RUNNER_TEMP/dist" --publish-notes
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

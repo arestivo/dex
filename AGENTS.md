@@ -81,6 +81,7 @@ styles/                    global CSS (see "CSS" below)
 docs/                      authoring.md (the format), layouts.md, themes.md (making layouts/themes): printed by `dex docs`
 scaffold/                  what `dex init` writes into content folders (AGENTS.block.md, skills/, example/ the sample deck,
                            example-cache/ its pre-rendered diagrams), layout/ and theme/ for `dex new`
+.github/workflows/pages.yml  publishes the sample deck to GitHub Pages on every push to main
 scripts/                   maintainer tools (example-cache.ts: re-render the sample deck's diagrams; needs TeX)
 tests/core, tests/client   unit tests (Vitest; client tests use happy-dom)
 tests/e2e                  browser tests against the built site

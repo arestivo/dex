@@ -2,6 +2,8 @@
 
 Dex turns Markdown into slide decks: static pages that work on any web server, in print, and even without JavaScript. Every slide has a permanent id, so a link like `/http/#cors-preflight` keeps working however the deck changes.
 
+**[See it live: a tour of Dex](https://arestivo.github.io/dex/example/)**, the sample deck, with each feature on a slide next to the Markdown that makes it. Press `?` there for the keys, and `s` for its speaker notes.
+
 ## Built to work with AI agents
 
 Dex is meant to be used **with an AI coding agent** (Claude Code, Codex, …): you say what a deck should teach, and the agent writes and maintains it, while Dex keeps the result correct.
@@ -75,7 +77,7 @@ dex init             # creates decks/example/ (a tour of Dex), AGENTS.md, skills
 dex dev              # then open http://localhost:5173/example/
 ```
 
-The sample deck shows every feature on its own slide, and its speaker notes (press `s`) explain how each slide is written. Open `decks/example/slides.md` next to it. Delete `decks/example/` when you no longer need it.
+The sample deck is the [tour you can see online](https://arestivo.github.io/dex/example/). It shows every feature on its own slide, and its speaker notes (press `s`) explain how each slide is written. Open `decks/example/slides.md` next to it. Delete `decks/example/` when you no longer need it.
 
 With an agent, open it in `~/talks` and ask, for example: *"Make a deck on HTTP caching for second-year students, about 20 slides, in decks/http-caching."*
 
