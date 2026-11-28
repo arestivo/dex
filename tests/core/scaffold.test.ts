@@ -87,11 +87,32 @@ describe('planScaffold', () => {
     rmSync(root, { recursive: true, force: true })
   })
 
+  it('creates the sample deck only when there is no decks/ folder', () => {
+    mkdirSync(join(root, 'decks'))
+    const plan = planScaffold(content())
+    expect(kinds(plan.changes)['decks/']).toBe('unchanged')
+    expect(plan.changes.some((change) => change.path.startsWith('decks/example'))).toBe(false)
+    applyScaffold(plan)
+    expect(existsSync(join(root, 'decks/example'))).toBe(false)
+  })
+
+  it('never recreates, updates or reports the sample deck once decks/ exists', () => {
+    init()
+    writeFileSync(join(root, 'decks/example/slides.md'), 'edited by the author')
+    expect(staleInstructions(content())).toEqual([])
+    init()
+    expect(read('decks/example/slides.md')).toBe('edited by the author')
+    rmSync(join(root, 'decks/example'), { recursive: true })
+    init()
+    expect(existsSync(join(root, 'decks/example'))).toBe(false)
+  })
+
   it('creates everything in an empty folder', () => {
     const plan = planScaffold(content())
     expect(plan.errors).toEqual([])
     expect(kinds(plan.changes)).toEqual({
-      'decks/': 'create',
+      'decks/example/': 'create',
+      '.dex/cache/diagrams/': 'create',
       'AGENTS.md': 'create',
       'CLAUDE.md': 'create',
       '.gitignore': 'create',
@@ -107,7 +128,8 @@ describe('planScaffold', () => {
     })
     applyScaffold(plan)
 
-    expect(existsSync(join(root, 'decks'))).toBe(true)
+    expect(existsSync(join(root, 'decks/example/slides.md'))).toBe(true)
+    expect(existsSync(join(root, 'decks/example/assets/stack.svg'))).toBe(true)
     expect(read('AGENTS.md')).toContain('dex docs')
     expect(read('AGENTS.md')).toContain('- `author-deck`:')
     expect(read('AGENTS.md')).toContain('- `author-layout`:')

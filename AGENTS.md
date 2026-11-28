@@ -79,7 +79,9 @@ src/cli/                   main.ts (the `dex` command), init.ts + scaffold.ts, n
 src/shared/                constants used by both Node and browser code
 styles/                    global CSS (see "CSS" below)
 docs/                      authoring.md (the format), layouts.md, themes.md (making layouts/themes): printed by `dex docs`
-scaffold/                  what `dex init` writes into content folders (AGENTS.block.md, skills/), layout/ and theme/ for `dex new`
+scaffold/                  what `dex init` writes into content folders (AGENTS.block.md, skills/, example/ the sample deck,
+                           example-cache/ its pre-rendered diagrams), layout/ and theme/ for `dex new`
+scripts/                   maintainer tools (example-cache.ts: re-render the sample deck's diagrams; needs TeX)
 tests/core, tests/client   unit tests (Vitest; client tests use happy-dom)
 tests/e2e                  browser tests against the built site
 tests/fixtures             committed content folders for tests (viewer/ feeds the e2e suite)
@@ -111,6 +113,7 @@ From anywhere: `node <engine>/src/cli/main.ts …` (or an alias). In this reposi
 | `pnpm typecheck` | `tsc` for Node code and browser code (separate configs) |
 | `pnpm lint` / `pnpm format` | Biome check / apply fixes |
 | `pnpm verify` | typecheck + lint + test + check and build of the fixture deck (no real content needed) |
+| `pnpm scaffold:example-cache` | re-render the sample deck's diagram for every built-in theme (needs TeX) |
 
 Chromium comes from `CHROMIUM_PATH` or `PATH`. Nothing downloads browsers. TeX comes from `PATH` and is only needed to render diagrams that are not in a content folder's `.dex/cache/`. TeX-dependent tests skip (with a reason) when it is missing, so run `nix develop -c pnpm test` to exercise them.
 
@@ -166,7 +169,8 @@ slides.md ─► front matter + split on `---` ─► per slide: mdast (remark +
 
 - Slide ids are permanent once published. Never rename one as a side effect of an edit.
 - Deck changes must leave `dex check` and `dex fit` clean.
-- Decks are content: never add them to this repository. Fixtures for tests go in `tests/fixtures/`.
+- Decks are content: never add them to this repository. Fixtures for tests go in `tests/fixtures/`. The one exception is the sample deck in `scaffold/example/`, which `dex init` copies into new content folders.
+- **Features authors use belong in the sample deck.** When a change adds or changes something authors write or press (a directive, a layout, a key), show it on a slide of `scaffold/example/slides.md`, with speaker notes explaining it. It must stay clean under `dex check` and `dex fit` (tests run both). If its diagrams change, or the palette or a built-in theme does, run `pnpm scaffold:example-cache`: the sample-deck test fails until you do.
 
 ### Tests
 

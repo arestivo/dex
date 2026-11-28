@@ -52,3 +52,17 @@ describe('dex fit and diagrams', () => {
     }
   }, 180_000)
 })
+
+describe('dex fit and the sample deck', () => {
+  it('finds nothing that overflows in a freshly initialised folder', async () => {
+    const fresh = mkdtempSync(join(tmpdir(), 'dex-fit-example-'))
+    try {
+      expect((await runDex(fresh, 'init')).code).toBe(0)
+      const { code, stdout, stderr } = await runDex(fresh, 'fit')
+      expect(code, `${stdout}\n${stderr}`).toBe(0)
+      expect(stdout).toContain('0 overflow(s)')
+    } finally {
+      rmSync(fresh, { recursive: true, force: true })
+    }
+  }, 180_000)
+})

@@ -12,6 +12,7 @@
     "tests/core",
     "tests/e2e",
     "tests/helpers.ts",
-    "vitest.config.ts"
+    "vitest.config.ts",
+    "scripts"
   ]
 }

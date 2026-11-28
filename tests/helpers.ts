@@ -78,14 +78,22 @@ export interface CliResult {
 }
 
 /** Runs the `dex` CLI in `cwd` and captures its output (never throws). */
-export async function runDex(cwd: string, ...args: string[]): Promise<CliResult> {
+export function runDex(cwd: string, ...args: string[]): Promise<CliResult> {
+  return runDexWith({ cwd }, ...args)
+}
+
+/** `runDex` with its own environment, e.g. a PATH without TeX. */
+export async function runDexWith(
+  options: { readonly cwd: string; readonly env?: NodeJS.ProcessEnv },
+  ...args: string[]
+): Promise<CliResult> {
   const { execFile } = await import('node:child_process')
   const { promisify } = await import('node:util')
   try {
     const { stdout, stderr } = await promisify(execFile)(
       process.execPath,
       [`${PROJECT_ROOT}/src/cli/main.ts`, ...args],
-      { cwd },
+      { cwd: options.cwd, ...(options.env === undefined ? {} : { env: options.env }) },
     )
     return { code: 0, stdout, stderr }
   } catch (error) {

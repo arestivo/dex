@@ -22,7 +22,8 @@
     "test:watch": "vitest --project unit",
     "verify": "pnpm typecheck && pnpm lint && pnpm test && node src/cli/main.ts check --folder tests/fixtures/viewer && node src/cli/main.ts build --folder tests/fixtures/viewer --dist node_modules/.cache/verify-site",
     "check:fit": "node src/cli/main.ts fit",
-    "test:e2e": "vitest run --project e2e"
+    "test:e2e": "vitest run --project e2e",
+    "scaffold:example-cache": "node scripts/example-cache.ts"
   },
   "dependencies": {
     "@fontsource/fira-mono": "^5.3.0",

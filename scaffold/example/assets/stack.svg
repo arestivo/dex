@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Three slides stacked like cards, the front one showing a heading and three lines of text">
+  <rect x="60" y="14" width="200" height="120" rx="10" fill="#8a94a8" opacity="0.35"/>
+  <rect x="40" y="38" width="200" height="120" rx="10" fill="#8a94a8" opacity="0.6"/>
+  <rect x="20" y="62" width="200" height="120" rx="10" fill="#1d5fd6"/>
+  <rect x="38" y="80" width="110" height="14" rx="4" fill="#ffffff"/>
+  <rect x="38" y="108" width="160" height="8" rx="4" fill="#ffffff" opacity="0.8"/>
+  <rect x="38" y="126" width="140" height="8" rx="4" fill="#ffffff" opacity="0.8"/>
+  <rect x="38" y="144" width="150" height="8" rx="4" fill="#ffffff" opacity="0.8"/>
+</svg>

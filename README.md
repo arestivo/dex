@@ -1,20 +1,135 @@
 # Dex
 
-Dex is a Markdown slide engine with **stable, deep-linkable slides**. Every slide has a permanent id (`/http/#cors-preflight`), so links keep working when decks change, and per-slide discussion can be added later.
+Dex turns Markdown into slide decks: static pages that work on any web server, in print, and even without JavaScript. Every slide has a permanent id, so a link like `/http/#cors-preflight` keeps working however the deck changes.
 
-Decks are Markdown files compiled at build time into static pages that work on any static host, without JavaScript, and in print.
+## Built to work with AI agents
 
-This repository is only the engine (`dex`). Your decks live in a separate **content folder**:
+Dex is meant to be used **with an AI coding agent** (Claude Code, Codex, …): you say what a deck should teach, and the agent writes and maintains it, while Dex keeps the result correct.
+
+- **The agent learns the format from Dex.** `dex init` writes an `AGENTS.md` and skills into your folder: the rules (permanent ids, private notes, layouts before custom CSS…) and step-by-step guides for writing decks, layouts and themes, and for migrating remark.js decks. `dex docs` prints the full, up-to-date reference.
+- **The agent checks its own work.** `dex check` reports every mistake with its file, line and how to fix it. `dex fit` finds slides that overflow, in a real browser. `dex shot` saves images of slides, in light and dark mode, so the agent can look at what it made.
+- **Mistakes are caught before class.** A deck that doesn't check doesn't build.
+
+You can also write decks by hand: it's Markdown, and everything works the same way.
+
+## Install
+
+Dex runs on Node.js 24. This repository is the engine; your decks live in their own folder.
+
+```sh
+git clone <this repository> dex && cd dex
+nix develop          # Node, pnpm, Chromium and TeX; or install them yourself (see Requirements)
+pnpm install
+alias dex="node $PWD/src/cli/main.ts"   # add this to your shell profile
+dex doctor           # checks this machine for what Dex needs
+```
+
+## Quick start
+
+```sh
+mkdir ~/talks && cd ~/talks
+dex init             # creates decks/example/ (a tour of Dex), AGENTS.md, skills, dex.yaml
+dex dev              # then open http://localhost:5173/example/
+```
+
+The sample deck shows every feature on its own slide, and its speaker notes (press `s`) explain how each slide is written. Open `decks/example/slides.md` next to it. Delete `decks/example/` when you no longer need it.
+
+With an agent, open it in `~/talks` and ask, for example: *"Make a deck on HTTP caching for second-year students, about 20 slides, in decks/http-caching."*
+
+## Writing a deck
+
+A content folder holds one folder per deck:
 
 ```text
-talks/                   ← run the commands here (or pass --folder talks)
+talks/
   decks/
     http/
-      slides.md
-      assets/
-  layouts/               ← optional local layouts (dex new layout <name>)
-  dist/                  ← the built site (or --dist <dir>)
+      slides.md        the deck (its folder name is its URL: /http/)
+      assets/          its images and files
+  dex.yaml             folder settings: the default colour theme
+  AGENTS.md            instructions for agents (written by dex init)
+  .dex/cache/          rendered diagrams: commit it
+  dist/                the built site
 ```
+
+A deck is Markdown. Slides are separated by `---`, and each starts with its permanent id:
+
+```markdown
+---
+title: HTTP
+subtitle: Hypertext Transfer Protocol
+---
+
+::slide{#title layout=title}
+
+---
+
+::slide{#status-codes}
+
+# Status codes
+
+- 200 OK
+- 404 Not Found
+
+:::notes
+Ask who has seen a 418.
+:::
+```
+
+Beyond plain Markdown, decks have layouts, callouts, steps revealed one at a time, live HTML/CSS demos, TikZ diagrams, speaker notes and more. **`dex docs`** prints the complete reference (the same as [docs/authoring.md](docs/authoring.md)), and the sample deck shows each feature.
+
+## Presenting
+
+Run `dex dev` and open the deck, or open the built site. Press `?` for the shortcuts:
+
+| Key | Action |
+| --- | --- |
+| `→` `↓` `Space` `PageDown` `n` | next step of the slide, then next slide |
+| `←` `↑` `Shift+Space` `PageUp` `p` | hide the last shown step, then previous slide |
+| `Home` / `End` | first / last slide |
+| `d` | toggle light/dark mode |
+| `f` | fullscreen on or off |
+| `b` or `.` | blank the audience's screen in the slides' background colour, or bring the slide back (also `Esc`); from the presenter window it blanks the deck window |
+| `Ctrl+F` (`Cmd+F`) | search every slide (highlights matches as you type) |
+| `F3` / `Shift+F3`, or `Enter` / `Shift+Enter` in the field | next / previous match |
+| `Esc` | close the search |
+| `s` | open the presenter window (current and next slides, speaker notes, timer); both windows stay on the same slide and step |
+| `?` or `h` | list the shortcuts of the window you're in |
+
+Swipe left/right on touch screens. The 🔗 button copies a link to the current slide.
+
+**Two screens:** put the deck window on the projector and press `s`. The presenter window shows the current and next slides, your notes, a timer and the clock, and drives the deck window.
+
+**Speaker notes are private.** `dex dev` shows them, but `dex build` leaves them out unless you publish them (`publishNotes: true` in a deck or in `dex.yaml`, or `dex build --publish-notes`).
+
+## Checking
+
+```sh
+dex check            # every deck: errors and warnings, with file, line and how to fix
+dex check http       # one deck
+dex fit              # slides whose content overflows (needs Chromium)
+dex shot http        # images of every slide, light and dark, in .dex/shots/http/
+dex shot http status-codes
+```
+
+## Publishing
+
+```sh
+dex build            # the site in ./dist (or --dist ~/www/slides)
+dex preview          # serve dist/ like a plain web server
+```
+
+Copy `dist/` to any web server, at any path: all links are relative. The built site has an index page listing your decks. Commit `.dex/cache/` with your decks: it holds the rendered diagrams, so other machines build without TeX.
+
+## Making it yours
+
+- **Colours.** `dex docs themes` lists the colour themes. Set the folder's default in `dex.yaml` (`theme: forest`, or `dex init --theme forest`), or one deck's with `theme:` in its front matter. `dex new theme <name>` makes your own.
+- **Layouts.** `dex docs layouts` lists them. `dex new layout <name>` makes one for the whole folder, `--deck <slug>` for one deck.
+- **Updating Dex.** After pulling a new version of the engine, run `dex init` again in your folder. It refreshes the agent instructions and skills, and leaves your decks, your `dex.yaml` and your own notes in `AGENTS.md` alone.
+
+## Coming from remark.js
+
+Ask your agent to migrate a deck: the `migrate-remark-deck` skill, installed by `dex init`, tells it how. It maps remark's `???` notes, `--` increments, `.class[…]` and layouts to Dex, and reports anything that needs your judgement.
 
 ## Requirements
 
@@ -48,55 +163,6 @@ sudo tlmgr install standalone pgf pgfplots fontspec fira dvisvgm
 
 `dex doctor` checks all of the above (Node.js, Chromium, the TeX programs and packages) and says how to install what is missing. `dex check` also tells you when a diagram needs rendering and TeX is missing or incomplete.
 
-## Setup
+## Working on Dex
 
-```sh
-nix develop          # or install the requirements above yourself
-pnpm install
-alias dex="node $PWD/src/cli/main.ts"
-```
-
-## Usage
-
-```sh
-mkdir ~/talks && cd ~/talks
-dex init              # decks/, dex.yaml, .gitignore, AGENTS.md + skills for AI agents
-dex init --theme slate  # the same, with slate as the folder's default theme
-dex dev               # http://localhost:5173/  →  /http/
-dex check             # validate every deck (or: dex check http)
-dex fit               # find slides whose content doesn't fit (needs Chromium)
-dex shot http title   # save slide images (light + dark) in ./.dex/shots/
-dex build             # static site in ./dist (or --dist ~/www/slides); speaker notes are left out unless published (--publish-notes)
-dex preview           # serve the built site like a static host
-dex docs              # the deck format reference (dex docs layouts: the layouts)
-dex new layout quote  # a local layout in ./layouts/quote/
-dex doctor            # check this machine for Chromium and TeX, and how to install them
-```
-
-Commit `.dex/cache/` with your decks: it holds the rendered diagrams, so other machines can build without TeX. Re-run `dex init` after upgrading Dex: it refreshes only the Dex-managed block in `AGENTS.md` and the Dex skills, and keeps your own notes and your `dex.yaml`.
-
-Inside this repository, `pnpm dev`, `pnpm check:decks`, `pnpm build`… do the same with the repository as the content folder. Its `decks/` and `dist/` are git-ignored, for local testing only.
-
-- Writing decks, including TikZ diagrams: [docs/authoring.md](docs/authoring.md) (also `dex docs`)
-- Layouts: built-in ones in [layouts/](layouts/), each with a `layout.md`; local ones in a content folder's `layouts/`. Guide: [docs/layouts.md](docs/layouts.md) (`dex docs layouts` adds the list for a folder)
-- Colour themes: built-in ones in [themes/](themes/); local ones in a content folder's `themes/`. Guide: [docs/themes.md](docs/themes.md) (`dex docs themes` adds the list for a folder)
-- Agent skills installed by `dex init`: [scaffold/skills/](scaffold/skills/) (`author-deck`, `author-layout`, `author-theme`, `migrate-remark-deck`)
-- Working on the engine (structure, commands, conventions, specs): [AGENTS.md](AGENTS.md)
-
-## Viewer shortcuts
-
-| Key | Action |
-| --- | --- |
-| `→` `↓` `Space` `PageDown` `n` | next step of the slide, then next slide |
-| `←` `↑` `Shift+Space` `PageUp` `p` | hide the last shown step, then previous slide |
-| `Home` / `End` | first / last slide |
-| `d` | toggle light/dark mode |
-| `f` | fullscreen on or off |
-| `b` or `.` | blank the audience's screen in the slides' background colour, or bring the slide back (also `Esc`); from the presenter window it blanks the deck window |
-| `Ctrl+F` (`Cmd+F`) | search every slide (highlights matches as you type) |
-| `F3` / `Shift+F3`, or `Enter` / `Shift+Enter` in the field | next / previous match |
-| `Esc` | close the search |
-| `s` | open the presenter window (current and next slides, speaker notes, timer); both windows stay on the same slide and step |
-| `?` or `h` | list the shortcuts of the window you're in |
-
-Swipe left/right on touch screens. The 🔗 button copies a link to the current slide.
+This repository is only the engine. [AGENTS.md](AGENTS.md) explains its structure, commands, conventions and the OpenSpec workflow behind every change. Inside it, `pnpm dev`, `pnpm check:decks` and `pnpm build` use the repository itself as a content folder (its `decks/` and `dist/` are git-ignored), and `pnpm verify` and `pnpm test:e2e` run the checks.

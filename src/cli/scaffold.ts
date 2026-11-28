@@ -10,6 +10,7 @@
  * warning (are existing managed files out of date?).
  */
 import {
+  cpSync,
   existsSync,
   lstatSync,
   mkdirSync,
@@ -24,6 +25,7 @@ import {
 import { dirname, isAbsolute, join, relative, sep } from 'node:path'
 import { isMap, parseDocument, parse as parseYaml } from 'yaml'
 import { type ContentLocations, DECKS_FOLDER, ENGINE_ROOT, SETTINGS_FILE } from '../core/config.ts'
+import { CACHE_DIR } from '../core/diagrams/render.ts'
 
 export const BLOCK_START = '<!-- dex:start -->'
 export const BLOCK_END = '<!-- dex:end -->'
@@ -39,6 +41,10 @@ const SKILLS_DIR = join('.agents', 'skills')
 const SKILL_LINKS_DIR = join('.claude', 'skills')
 const SKILL_FILE = 'SKILL.md'
 const MANAGER = 'dex'
+/** The sample deck, created in a folder without decks/ (scaffold/example/). */
+export const SAMPLE_DECK = 'example'
+/** Its diagrams, pre-rendered for every built-in theme (scripts/example-cache.ts). */
+const SAMPLE_CACHE = 'example-cache'
 
 // ---------------------------------------------------------------------------
 // Managed block (pure)
@@ -171,7 +177,7 @@ export function planScaffold(
   const block = renderBlock(readFileSync(join(scaffoldDir, 'AGENTS.block.md'), 'utf8'), skills)
   const errors: string[] = []
   const changes: PlannedChange[] = [
-    planDecksFolder(root),
+    ...planDecks(root, scaffoldDir),
     planAgentsFile(root, block, errors),
     planClaudeFile(root),
     planGitignore(content),
@@ -202,15 +208,35 @@ export function staleInstructions(
   return plan.changes.filter((c) => c.managed && c.kind === 'update').map((c) => c.path)
 }
 
-function planDecksFolder(root: string): PlannedChange {
+/**
+ * A folder without decks/ gets the sample deck, with its diagrams already
+ * rendered so it builds without TeX. Once decks/ exists, the sample is never
+ * created, updated or checked again: it is the author's.
+ */
+function planDecks(root: string, scaffoldDir: string): PlannedChange[] {
   const dir = join(root, DECKS_FOLDER)
-  if (existsSync(dir)) return { path: `${DECKS_FOLDER}/`, kind: 'unchanged', managed: false }
-  return {
-    path: `${DECKS_FOLDER}/`,
-    kind: 'create',
-    managed: false,
-    apply: () => mkdirSync(dir, { recursive: true }),
+  if (existsSync(dir)) return [{ path: `${DECKS_FOLDER}/`, kind: 'unchanged', managed: false }]
+  const sample = join(scaffoldDir, SAMPLE_DECK)
+  const cache = join(scaffoldDir, SAMPLE_CACHE)
+  const changes: PlannedChange[] = [
+    {
+      path: `${DECKS_FOLDER}/${SAMPLE_DECK}/`,
+      kind: 'create',
+      detail: 'a sample deck: a tour of Dex',
+      managed: false,
+      apply: () => cpSync(sample, join(dir, SAMPLE_DECK), { recursive: true }),
+    },
+  ]
+  if (existsSync(cache)) {
+    changes.push({
+      path: `${toPosix(CACHE_DIR)}/`,
+      kind: existsSync(join(root, CACHE_DIR)) ? 'update' : 'create',
+      detail: "the sample deck's diagrams, for every built-in theme",
+      managed: false,
+      apply: () => cpSync(cache, join(root, CACHE_DIR), { recursive: true }),
+    })
   }
+  return changes
 }
 
 function planAgentsFile(root: string, block: string, errors: string[]): PlannedChange {

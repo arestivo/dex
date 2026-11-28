@@ -6,7 +6,7 @@
 import { styleText } from 'node:util'
 import type { ContentLocations } from '../core/config.ts'
 import { loadWorkspaceThemes } from '../core/workspace.ts'
-import { applyScaffold, type ChangeKind, planScaffold } from './scaffold.ts'
+import { applyScaffold, type ChangeKind, planScaffold, SAMPLE_DECK } from './scaffold.ts'
 
 const LABELS: Record<ChangeKind, { text: string; color: Parameters<typeof styleText>[0] }> = {
   create: { text: 'created', color: 'green' },
@@ -42,6 +42,11 @@ export function runInit(content: ContentLocations, theme?: string): number {
     console.log(`${styleText(label.color, label.text.padEnd(width))}  ${change.path}${detail}`)
   }
   console.log(`\n${content.root} is ready. Agents: read AGENTS.md. Deck format: dex docs.`)
+  if (plan.changes.some((change) => change.path === `decks/${SAMPLE_DECK}/`)) {
+    console.log(
+      `Open the sample deck: dex dev, then http://localhost:5173/${SAMPLE_DECK}/ (delete decks/${SAMPLE_DECK}/ when you no longer need it).`,
+    )
+  }
   console.log('Check that this machine has the tools Dex needs (Chromium, TeX): dex doctor')
   return 0
 }
