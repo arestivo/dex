@@ -79,7 +79,7 @@ src/cli/                   main.ts (the `dex` command), init.ts + scaffold.ts, n
 src/shared/                constants used by both Node and browser code
 styles/                    global CSS (see "CSS" below)
 docs/                      authoring.md (the format), layouts.md, themes.md (making layouts/themes): printed by `dex docs`;
-                           images/ the README's pictures: layouts/ (one wireframe per built-in layout), presenter.png
+                           images/ the README's pictures: logo.svg + logo-dark.svg, layouts/ (one wireframe per built-in layout), presenter.png
                            (retake it when the presenter window changes)
 scaffold/                  what `dex init` writes into content folders (AGENTS.block.md, skills/, example/ the sample deck,
                            example-cache/ its pre-rendered diagrams), layout/ and theme/ for `dex new`

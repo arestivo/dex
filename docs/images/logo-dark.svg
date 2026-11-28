@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="464 140 1240 450" width="1240" height="450" role="img" aria-label="Dex">
+  <defs>
+    <linearGradient id="back" gradientUnits="userSpaceOnUse" x1="600" y1="240" x2="879" y2="440"><stop offset="0" stop-color="#d3cefc"/><stop offset="1" stop-color="#91a6fc"/></linearGradient>
+    <linearGradient id="middle" gradientUnits="userSpaceOnUse" x1="540" y1="330" x2="815" y2="480"><stop offset="0" stop-color="#a3c0fd"/><stop offset="0.5" stop-color="#6994fe"/><stop offset="1" stop-color="#3467fd"/></linearGradient>
+    <linearGradient id="front" gradientUnits="userSpaceOnUse" x1="484" y1="430" x2="748" y2="560"><stop offset="0" stop-color="#ab55fb"/><stop offset="0.5" stop-color="#5e33f7"/><stop offset="1" stop-color="#2213f4"/></linearGradient>
+  </defs>
+  <path d="M595 289.9 Q595 255.9 627 244.4 L846 165.2 Q878 153.7 878 187.7 L878 397.8 Q878 431.8 844.1 434.1 L628.9 448.4 Q595 450.7 595 416.7 Z" fill="url(#back)"/>
+  <path d="M538 352.2 Q538 318.2 570.4 308 L781.6 241.7 Q814 231.5 814 265.5 L814 463.6 Q814 497.6 780 496.6 L572 490.3 Q538 489.3 538 455.3 Z" fill="url(#middle)"/>
+  <path d="M483 419.3 Q483 385.3 515.6 375.7 L714.4 317.5 Q747 307.9 747 341.9 L747 536.4 Q747 570.4 713.7 563.7 L516.3 524.3 Q483 517.6 483 483.6 Z" fill="url(#front)"/>
+  <g fill="#f1f0fa">
+    <path fill-rule="evenodd" d="M946 404 a110.5 113.5 0 1 0 221 0 a110.5 113.5 0 1 0 -221 0 Z M1003.5 402.5 a63 63 0 1 0 126 0 a63 63 0 1 0 -126 0 Z"/>
+    <rect x="1130" y="223" width="58" height="291"/>
+    <path d="M1441.6 421.5 A117.5 114 0 1 0 1434.9 445.5 L1378.3 445.5 A66 66 0 1 1 1390.6 421.5 Z"/>
+    <rect x="1261" y="381" width="181" height="40.5"/>
+    <path d="M1426.8 295 H1497.8 L1681.7 514 H1608.7 Z M1606.2 295 H1674.2 L1492.3 514 H1424.3 Z"/>
+  </g>
+</svg>

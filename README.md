@@ -1,4 +1,9 @@
-# Dex
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
+    <img src="docs/images/logo.svg" alt="Dex" width="360">
+  </picture>
+</h1>
 
 Dex turns Markdown into slide decks: static pages that work on any web server, in print, and even without JavaScript. Every slide has a permanent id, so a link like `/http/#cors-preflight` keeps working however the deck changes.
 
