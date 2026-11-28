@@ -16,57 +16,105 @@ You can also write decks by hand: it's Markdown, and everything works the same w
 
 ## Install
 
-Dex needs **Node.js 24 or later**. With it:
+Dex runs on Linux and macOS; on Windows, use WSL. It needs:
+
+- **Node.js 24 or later**, for every command;
+- **Chromium** (or Google Chrome), for `dex fit` and `dex shot`;
+- **TeX** (XeLaTeX and dvisvgm), only to draw new TikZ diagrams. Decks whose diagrams are already in `.dex/cache/` build without it.
+
+Each section below installs all of them, then Dex itself: the npm package `dex-slides`, which provides the `dex` command. Leave out the Chromium or TeX lines if you don't need them. Finish with `dex doctor`, which checks everything and says how to fix what is missing.
+
+### Debian and Ubuntu
 
 ```sh
-npm install -g dex-slides
-dex doctor           # checks Node.js, Chromium and TeX, and says how to fix what is missing
+# Node.js 24, from NodeSource: Debian and Ubuntu ship an older one
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
+sudo apt install -y nodejs
+
+# Chromium (Debian; for Ubuntu, see below)
+sudo apt install -y chromium
+
+# TeX (texlive-fonts-extra is large: it is where the Fira fonts live)
+sudo apt install -y texlive-xetex texlive-latex-recommended texlive-latex-extra \
+  texlive-pictures texlive-fonts-extra dvisvgm
+
+# Dex
+sudo npm install -g dex-slides
+dex doctor
 ```
 
-The package is called `dex-slides`; the command it installs is `dex`. If `npm install -g` needs root on your system, run it with `sudo`, or give npm a folder of your own first (`npm config set prefix ~/.local`, with `~/.local/bin` on your `PATH`).
-
-**Updating:** `npm update -g dex-slides`, then run `dex init` again in each content folder, to refresh its agent instructions and skills. `dex --version` says which version you have.
-
-### Node.js, Chromium and TeX
-
-**Chromium** is used by `dex fit` and `dex shot`, and **TeX** only to draw new TikZ diagrams: skip either if you don't need it (see [Requirements](#requirements)).
-
-**Debian / Ubuntu**
+On Ubuntu, Chromium is a snap package. Install Google Chrome instead (x86-64):
 
 ```sh
-sudo apt install chromium              # Debian. On Ubuntu Chromium is a snap: install Google Chrome's .deb instead
-sudo apt install texlive-xetex texlive-latex-recommended texlive-latex-extra \
-  texlive-pictures texlive-fonts-extra dvisvgm    # TeX; texlive-fonts-extra is large (Fira lives there)
+wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+sudo apt install -y ./google-chrome-stable_current_amd64.deb
 ```
 
-Their Node.js is older than 24: install it from [nodejs.org/en/download](https://nodejs.org/en/download) (it gives the commands for nvm or NodeSource).
-
-**Fedora**
+### Fedora
 
 ```sh
-sudo dnf install nodejs chromium       # check that node --version is 24 or later
-sudo dnf install texlive-xetex texlive-fontspec texlive-standalone texlive-pgf \
-  texlive-pgfplots texlive-fira texlive-dvisvgm   # TeX
+sudo dnf install -y nodejs24-bin nodejs24-npm-bin chromium   # Node.js 24 and Chromium
+sudo dnf install -y texlive-xetex texlive-fontspec texlive-standalone texlive-pgf \
+  texlive-pgfplots texlive-fira texlive-dvisvgm               # TeX
+sudo npm install -g dex-slides
+dex doctor
 ```
 
-**Arch Linux** (and Manjaro, EndeavourOS)
+### Arch Linux (and Manjaro, EndeavourOS)
 
 ```sh
-sudo pacman -S nodejs npm chromium
-sudo pacman -S texlive-xetex texlive-latexrecommended texlive-latexextra \
+sudo pacman -S --needed nodejs npm chromium
+sudo pacman -S --needed texlive-xetex texlive-latexrecommended texlive-latexextra \
   texlive-pictures texlive-fontsextra texlive-binextra   # TeX (dvisvgm is in binextra)
+sudo npm install -g dex-slides
+dex doctor
 ```
 
-**macOS**
+### macOS
+
+With [Homebrew](https://brew.sh):
 
 ```sh
 brew install node
-brew install --cask google-chrome      # then set CHROMIUM_PATH (see below)
-brew install --cask mactex-no-gui      # TeX; or BasicTeX plus:
-                                       # sudo tlmgr install standalone pgf pgfplots fontspec fira dvisvgm
+brew install --cask google-chrome
+echo 'export CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"' >> ~/.zprofile
+brew install --cask mactex-no-gui    # TeX: complete, about 5 GB
+npm install -g dex-slides
 ```
 
-Dex looks for `chromium`, `chromium-browser`, `google-chrome` or `google-chrome-stable` on your `PATH`. For any other browser path, set `CHROMIUM_PATH`, for example `export CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"` on macOS.
+Then open a new terminal, so that TeX and `CHROMIUM_PATH` are found, and run `dex doctor`.
+
+For a smaller TeX, install BasicTeX and the packages Dex uses instead of MacTeX:
+
+```sh
+brew install --cask basictex
+# in a new terminal:
+sudo tlmgr update --self
+sudo tlmgr install standalone pgf pgfplots fontspec fira dvisvgm
+```
+
+### Nix and NixOS
+
+The engine's flake has everything: Node.js 24, TeX and, on Linux, Chromium. It needs [flakes](https://nixos.wiki/wiki/Flakes) enabled.
+
+```sh
+nix develop github:arestivo/dex      # a shell with Node.js, TeX and Chromium
+npm config set prefix ~/.local       # once: npm can't install into /nix/store
+npm install -g dex-slides            # dex goes to ~/.local/bin: put it on your PATH
+dex doctor
+```
+
+Run `dex` from that shell: Chromium and TeX are only there. On macOS, the shell has no Chromium: install Google Chrome and set `CHROMIUM_PATH` as in the macOS steps.
+
+### Windows
+
+Install WSL with Ubuntu (`wsl --install` in an administrator PowerShell, then restart), open Ubuntu, and follow the [Debian and Ubuntu](#debian-and-ubuntu) steps there. Native Windows is not supported. Your content folder can live in WSL's file system, and `dex dev` is reachable from Windows browsers at `http://localhost:5173/`.
+
+### Notes
+
+- **Without `sudo`:** give npm a folder of your own first (`npm config set prefix ~/.local`, with `~/.local/bin` on your `PATH`), then run `npm install -g dex-slides` without `sudo`.
+- **Updating:** `npm update -g dex-slides` (with `sudo` if you installed with it), then run `dex init` again in each content folder, to refresh its agent instructions and skills. `dex --version` says which version you have.
+- **Finding the browser:** Dex looks for `chromium`, `chromium-browser`, `google-chrome` or `google-chrome-stable` on your `PATH`. For a browser anywhere else, set `CHROMIUM_PATH` to its executable.
 
 ## Quick start
 
