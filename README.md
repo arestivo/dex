@@ -14,14 +14,57 @@ You can also write decks by hand: it's Markdown, and everything works the same w
 
 ## Install
 
-Dex runs on Node.js 24. This repository is the engine; your decks live in their own folder.
+This repository is the engine; your decks live in their own folder. Dex needs **Node.js 24 or later** and **pnpm**. **Chromium** is used by `dex fit` and `dex shot`, and **TeX** only to draw new TikZ diagrams: skip either if you don't need it (see [Requirements](#requirements)).
+
+### 1. Install the tools
+
+**Debian / Ubuntu**
+
+```sh
+sudo apt install chromium              # Debian. On Ubuntu Chromium is a snap: install Google Chrome's .deb instead
+sudo apt install texlive-xetex texlive-latex-recommended texlive-latex-extra \
+  texlive-pictures texlive-fonts-extra dvisvgm    # TeX; texlive-fonts-extra is large (Fira lives there)
+```
+
+Their Node.js is older than 24: install it from [nodejs.org/en/download](https://nodejs.org/en/download) (it gives the commands for nvm or NodeSource), then `npm install -g pnpm`.
+
+**Fedora**
+
+```sh
+sudo dnf install nodejs chromium       # check that node --version is 24 or later
+sudo dnf install texlive-xetex texlive-fontspec texlive-standalone texlive-pgf \
+  texlive-pgfplots texlive-fira texlive-dvisvgm   # TeX
+sudo npm install -g pnpm
+```
+
+**Arch Linux** (and Manjaro, EndeavourOS)
+
+```sh
+sudo pacman -S nodejs pnpm chromium
+sudo pacman -S texlive-xetex texlive-latexrecommended texlive-latexextra \
+  texlive-pictures texlive-fontsextra texlive-binextra   # TeX (dvisvgm is in binextra)
+```
+
+**Nix** (any distribution, or NixOS): nothing to install by hand. `nix develop`, run in the clone below, opens a shell with Node, pnpm, Chromium and TeX.
+
+**macOS**
+
+```sh
+brew install node pnpm
+brew install --cask google-chrome      # then set CHROMIUM_PATH (see below)
+brew install --cask mactex-no-gui      # TeX; or BasicTeX plus:
+                                       # sudo tlmgr install standalone pgf pgfplots fontspec fira dvisvgm
+```
+
+Dex looks for `chromium`, `chromium-browser`, `google-chrome` or `google-chrome-stable` on your `PATH`. For any other browser path, set `CHROMIUM_PATH`, for example `export CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"` on macOS.
+
+### 2. Install Dex
 
 ```sh
 git clone <this repository> dex && cd dex
-nix develop          # Node, pnpm, Chromium and TeX; or install them yourself (see Requirements)
 pnpm install
 alias dex="node $PWD/src/cli/main.ts"   # add this to your shell profile
-dex doctor           # checks this machine for what Dex needs
+dex doctor           # checks Node.js, Chromium and TeX, and says how to fix what is missing
 ```
 
 ## Quick start
@@ -141,25 +184,7 @@ What you need depends on what you do:
 | run `dex fit`, `dex shot` or the e2e tests | Chromium (found on `PATH`, or set `CHROMIUM_PATH`) |
 | draw **new or changed** TikZ diagrams | XeLaTeX and dvisvgm, with the TeX packages `standalone`, `pgf`, `fontspec` and `fira` (`pgfplots` for charts) |
 
-Readers of the built site need nothing: diagrams are plain SVG, and the Fira fonts are bundled.
-
-TeX, by platform:
-
-```sh
-# Nix: everything above (Node, pnpm, Chromium, TeX)
-nix develop
-
-# Debian / Ubuntu (texlive-fonts-extra is large: it is where Fira lives)
-sudo apt install texlive-xetex texlive-latex-recommended texlive-latex-extra \
-  texlive-pictures texlive-fonts-extra dvisvgm
-
-# Fedora
-sudo dnf install texlive-xetex texlive-fontspec texlive-standalone texlive-pgf \
-  texlive-pgfplots texlive-fira texlive-dvisvgm
-
-# macOS: MacTeX has everything (brew install --cask mactex-no-gui), or BasicTeX plus:
-sudo tlmgr install standalone pgf pgfplots fontspec fira dvisvgm
-```
+Readers of the built site need nothing: diagrams are plain SVG, and the Fira fonts are bundled. [Install](#install) has the commands for each system.
 
 `dex doctor` checks all of the above (Node.js, Chromium, the TeX programs and packages) and says how to install what is missing. `dex check` also tells you when a diagram needs rendering and TeX is missing or incomplete.
 
