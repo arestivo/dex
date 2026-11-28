@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img" aria-label="The title layout and its slots: title, subtitle, default, footer">
+  <rect x="1" y="1" width="318" height="178" rx="6" fill="#1b2340" stroke="#1b2340" stroke-width="2"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#cfe5ff">
+    <rect x="20" y="38" width="200" height="34" rx="4" fill="#2b3a67" stroke="#9ecbff" stroke-dasharray="4 3"/>
+    <text x="120" y="55" text-anchor="middle" dominant-baseline="central">title</text>
+    <rect x="20" y="80" width="160" height="22" rx="4" fill="#2b3a67" stroke="#9ecbff" stroke-dasharray="4 3"/>
+    <text x="100" y="91" text-anchor="middle" dominant-baseline="central">subtitle</text>
+    <rect x="20" y="110" width="160" height="22" rx="4" fill="#2b3a67" stroke="#9ecbff" stroke-dasharray="4 3"/>
+    <text x="100" y="121" text-anchor="middle" dominant-baseline="central">default</text>
+    <rect x="20" y="148" width="120" height="18" rx="4" fill="#2b3a67" stroke="#9ecbff" stroke-dasharray="4 3"/>
+    <text x="80" y="157" text-anchor="middle" dominant-baseline="central">footer</text>
+  </g>
+</svg>

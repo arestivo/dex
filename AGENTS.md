@@ -78,7 +78,8 @@ src/client/                browser viewer (framework-free TS modules)
 src/cli/                   main.ts (the `dex` command), init.ts + scaffold.ts, new.ts, docs.ts, check.ts, fit.ts, shot.ts, browser.ts, doctor.ts
 src/shared/                constants used by both Node and browser code
 styles/                    global CSS (see "CSS" below)
-docs/                      authoring.md (the format), layouts.md, themes.md (making layouts/themes): printed by `dex docs`
+docs/                      authoring.md (the format), layouts.md, themes.md (making layouts/themes): printed by `dex docs`;
+                           images/layouts/ the README's layout wireframes (one SVG per built-in layout)
 scaffold/                  what `dex init` writes into content folders (AGENTS.block.md, skills/, example/ the sample deck,
                            example-cache/ its pre-rendered diagrams), layout/ and theme/ for `dex new`
 .github/workflows/pages.yml  publishes the sample deck to GitHub Pages on every push to main
