@@ -6,51 +6,43 @@
  * - `virtual:layouts.css`: scoped CSS of every layout: built-in, local and
  *   each deck's own.
  * - `virtual:themes.css`: every colour theme, scoped to `:root[data-theme]`.
- * - dev: serves the index, deck pages and deck assets; reloads on changes.
+ * - dev: serves the index, deck pages and deck files (dev-server.ts);
+ *   reloads on changes (changes.ts).
  * - build: validates every deck, then emits the index, one page per deck
- *   and only the assets that slides reference, next to the client bundle.
+ *   and only the assets that slides reference, next to the client bundle
+ *   (emit.ts).
  */
-import { createReadStream, existsSync, statSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
-import type { ServerResponse } from 'node:http'
-import { dirname, extname, join, relative, resolve, sep } from 'node:path'
-import type { Plugin, ResolvedConfig, ViteDevServer } from 'vite'
+import { dirname, join, resolve } from 'node:path'
+import type { Plugin, ResolvedConfig } from 'vite'
 import {
   CLIENT_ENTRY,
   type ContentLocations,
   ENGINE_ROOT,
   LAYOUTS_DIR,
-  LAYOUTS_FOLDER,
   SETTINGS_FILE,
 } from '../core/config.ts'
 import {
   type Diagnostic,
-  DiagnosticBag,
   formatDiagnostic,
   hasErrors,
   sortDiagnostics,
 } from '../core/diagnostics.ts'
-import { DIAGRAMS_DIR } from '../core/diagrams/figure.ts'
 import { layoutsCss, STYLE_FILE } from '../core/layouts/load.ts'
-import { IDENTIFIER_PATTERN } from '../core/model.ts'
 import type { PageAssets } from '../core/render/html.ts'
-import { renderDeckPage, renderErrorPage, renderIndexPage } from '../core/render/pages.ts'
-import { THEME_FILE, themesCss } from '../core/themes/load.ts'
+import { themesCss } from '../core/themes/load.ts'
 import {
-  compileDeckAt,
   compileWorkspace,
-  findDecks,
-  loadDeckLayouts,
   loadSettings,
   loadSiteLayouts,
-  loadThemeContext,
-  loadWorkspaceLayouts,
   loadWorkspaceThemes,
   type ResolvedWorkspace,
   resolveOptions,
   texRendererFor,
   type WorkspaceResult,
 } from '../core/workspace.ts'
+import { classifyChange } from './changes.ts'
+import { type DevContext, handleDevRequest } from './dev-server.ts'
+import { siteFiles } from './emit.ts'
 
 export interface DexPluginOptions {
   /** Where the decks are and where the site is built. */
@@ -68,26 +60,6 @@ const RESOLVED_CSS = `\0${VIRTUAL_CSS}`
 const VIRTUAL_THEMES = 'virtual:themes.css'
 const RESOLVED_THEMES = `\0${VIRTUAL_THEMES}`
 const APP_DIR = '_app'
-
-const CONTENT_TYPES: Record<string, string> = {
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.gif': 'image/gif',
-  '.webp': 'image/webp',
-  '.avif': 'image/avif',
-  '.ico': 'image/x-icon',
-  '.pdf': 'application/pdf',
-  '.mp4': 'video/mp4',
-  '.webm': 'video/webm',
-  '.mp3': 'audio/mpeg',
-  '.json': 'application/json',
-  '.html': 'text/html; charset=utf-8',
-  '.htm': 'text/html; charset=utf-8',
-  '.txt': 'text/plain; charset=utf-8',
-  '.zip': 'application/zip',
-}
 
 export function dex(options: DexPluginOptions): Plugin {
   const siteTitle = options.siteTitle ?? 'Slides'
@@ -160,30 +132,13 @@ export function dex(options: DexPluginOptions): Plugin {
     },
 
     hotUpdate({ file }) {
-      const inLayouts =
-        isInside(workspace.layoutsDir, file) ||
-        isInside(workspace.localLayoutsDir, file) ||
-        isDeckLayoutFile(workspace.decksDir, file)
-      const inDecks = isInside(workspace.decksDir, file)
-      const inThemes =
-        isInside(workspace.themesDir, file) || isInside(workspace.localThemesDir, file)
-      const isSettings = file === join(workspace.root, SETTINGS_FILE)
-
-      const themesModule = this.environment.moduleGraph.getModuleById(RESOLVED_THEMES)
-      if (inThemes && file.endsWith(THEME_FILE)) return themesModule ? [themesModule] : []
-      if (inThemes || isSettings) {
-        // theme.md, added/removed themes and dex.yaml change names or defaults.
-        if (themesModule) this.environment.moduleGraph.invalidateModule(themesModule)
-        this.environment.hot.send({ type: 'full-reload' })
-        return []
-      }
-      if (!inLayouts && !inDecks) return undefined
-
-      const css = this.environment.moduleGraph.getModuleById(RESOLVED_CSS)
-      if (inLayouts && file.endsWith(STYLE_FILE)) return css ? [css] : []
-      // Templates, layout.md and added/removed layout folders can change the
-      // set of layouts, so the generated CSS must be rebuilt on reload too.
-      if (inLayouts && css) this.environment.moduleGraph.invalidateModule(css)
+      const kind = classifyChange(workspace, file)
+      if (kind === undefined) return undefined
+      const graph = this.environment.moduleGraph
+      const css = graph.getModuleById(kind.startsWith('theme') ? RESOLVED_THEMES : RESOLVED_CSS)
+      if (kind === 'theme-css' || kind === 'layout-css') return css ? [css] : []
+      // The set of themes or layouts may have changed: rebuild their CSS on reload.
+      if (css && kind !== 'decks') graph.invalidateModule(css)
       this.environment.hot.send({ type: 'full-reload' })
       return []
     },
@@ -199,7 +154,7 @@ export function dex(options: DexPluginOptions): Plugin {
       ])
       return () => {
         server.middlewares.use((req, res, next) => {
-          handleDevRequest(server, req.url ?? '/', res).then(
+          handleDevRequest(devContext(server), req.url ?? '/', res).then(
             (handled) => handled || next(),
             (error: unknown) => next(error),
           )
@@ -241,144 +196,28 @@ export function dex(options: DexPluginOptions): Plugin {
         styles: css.map((file) => `${prefix}${file}`),
       })
 
-      this.emitFile({
-        type: 'asset',
-        fileName: 'index.html',
-        source: renderIndexPage(built.decks, assetsFrom(''), {
-          title: siteTitle,
-          deckHref: (slug) => `${slug}/`,
-          theme: built.theme,
-        }),
+      const site = await siteFiles(built, {
+        siteTitle,
+        assets: assetsFrom,
+        publishNotes: options.publishNotes === true,
+        folderPublishesNotes: loadSettings(workspace).settings.publishNotes,
+        decksDir: workspace.decksDir,
       })
-
-      // Speaker notes are private unless published: the build flag, then the
-      // deck's front matter, then dex.yaml.
-      const folderPublishes = loadSettings(workspace).settings.publishNotes
-      const published: string[] = []
-      // Diagram files are named by content: decks share identical renderings.
-      const diagrams = new Map<string, string>()
-      for (const deck of built.decks) {
-        for (const [name, svg] of deck.diagrams) diagrams.set(name, svg)
-        const includeNotes =
-          options.publishNotes === true || (deck.meta.publishNotes ?? folderPublishes ?? false)
-        if (includeNotes && deck.slides.some((slide) => slide.notes !== undefined)) {
-          published.push(deck.slug)
-        }
-        this.emitFile({
-          type: 'asset',
-          fileName: `${deck.slug}/index.html`,
-          source: renderDeckPage(deck, assetsFrom('../'), { includeNotes }),
-        })
-        for (const asset of includeNotes ? [...deck.assets, ...deck.noteAssets] : deck.assets) {
-          this.emitFile({
-            type: 'asset',
-            fileName: `${deck.slug}/${asset}`,
-            source: await readFile(join(workspace.decksDir, deck.slug, asset)),
-          })
-        }
-      }
-      for (const [name, svg] of diagrams) {
-        this.emitFile({ type: 'asset', fileName: `${DIAGRAMS_DIR}/${name}`, source: svg })
-      }
-      if (published.length > 0) {
-        config.logger.info(`Speaker notes published for: ${published.join(', ')}.`)
+      for (const file of site.files) this.emitFile({ type: 'asset', ...file })
+      if (site.published.length > 0) {
+        config.logger.info(`Speaker notes published for: ${site.published.join(', ')}.`)
       }
     },
   }
 
-  async function handleDevRequest(
-    server: ViteDevServer,
-    url: string,
-    res: ServerResponse,
-  ): Promise<boolean> {
-    const path = decodeURIComponent(new URL(url, 'http://localhost').pathname)
-    const devAssets: PageAssets = { scripts: [`/${CLIENT_ENTRY}`], styles: [] }
-
-    const html = async (body: string, status = 200): Promise<true> => {
-      res.statusCode = status
-      res.setHeader('Content-Type', 'text/html; charset=utf-8')
-      res.end(await server.transformIndexHtml(path, body))
-      return true
+  function devContext(server: DevContext['server']): DevContext {
+    return {
+      server,
+      workspace,
+      siteTitle,
+      renderer: diagramRenderer,
+      diagrams: devDiagrams,
+      report,
     }
-
-    if (path === '/' || path === '/index.html') {
-      const result = await compileWorkspace(workspace)
-      report(result.diagnostics)
-      return html(
-        renderIndexPage(result.decks, devAssets, {
-          title: siteTitle,
-          deckHref: (slug) => `/${slug}/`,
-          theme: result.theme,
-        }),
-      )
-    }
-
-    if (path.startsWith(`/${DIAGRAMS_DIR}/`)) {
-      const svg = devDiagrams.get(path.slice(DIAGRAMS_DIR.length + 2))
-      res.statusCode = svg === undefined ? 404 : 200
-      res.setHeader(
-        'Content-Type',
-        svg === undefined ? 'text/plain; charset=utf-8' : 'image/svg+xml',
-      )
-      res.end(svg ?? 'Unknown diagram: reload the deck page.')
-      return true
-    }
-
-    const [, slug, ...rest] = path.split('/')
-    if (slug === undefined || !IDENTIFIER_PATTERN.test(slug)) return false
-    const location = findDecks(workspace, new DiagnosticBag()).find((deck) => deck.slug === slug)
-    if (location === undefined) return false
-
-    if (rest.length === 0) {
-      res.statusCode = 301
-      res.setHeader('Location', `/${slug}/`)
-      res.end()
-      return true
-    }
-
-    if (rest.join('/') === '' || rest.join('/') === 'index.html') {
-      const base = loadWorkspaceLayouts(workspace)
-      const own = loadDeckLayouts(workspace, location, base.layouts)
-      const themes = loadThemeContext(workspace)
-      const { deck, diagnostics } = await compileDeckAt(
-        location,
-        own.layouts,
-        diagramRenderer,
-        themes,
-      )
-      const all = [
-        ...base.diagnostics.items,
-        ...own.diagnostics.items,
-        ...themes.diagnostics.items,
-        ...diagnostics.items,
-      ]
-      report(all)
-      if (deck === undefined || hasErrors(all))
-        return html(renderErrorPage(sortDiagnostics(all), devAssets, themes.choice.fallback), 500)
-      for (const [name, svg] of deck.diagrams) devDiagrams.set(name, svg)
-      // The dev server always shows the notes: they stay on this machine.
-      return html(renderDeckPage(deck, devAssets, { includeNotes: true }))
-    }
-
-    const file = resolve(location.dir, ...rest)
-    if (!file.startsWith(location.dir + sep) || !existsSync(file) || !statSync(file).isFile())
-      return false
-    res.setHeader(
-      'Content-Type',
-      CONTENT_TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream',
-    )
-    createReadStream(file).pipe(res)
-    return true
   }
-}
-
-/** Whether `file` is inside a deck's own layouts folder (`<decks>/<slug>/layouts/`). */
-function isDeckLayoutFile(decksDir: string, file: string): boolean {
-  const [, folder, ...rest] = relative(decksDir, file).split(sep)
-  return isInside(decksDir, file) && folder === LAYOUTS_FOLDER && rest.length > 0
-}
-
-function isInside(dir: string, file: string): boolean {
-  const rel = relative(dir, file)
-  return rel !== '' && !rel.startsWith('..') && !rel.startsWith(sep)
 }
