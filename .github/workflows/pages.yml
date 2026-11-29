@@ -1,7 +1,9 @@
-# Publishes the sample deck (scaffold/example) to GitHub Pages, so the README
-# can link to a live tour of Dex. It builds exactly what `dex init` gives a new
-# user; the diagrams come pre-rendered from scaffold/example-cache, so no TeX.
-name: Sample deck
+# Publishes Dex's website to GitHub Pages: the documentation (scripts/site.ts:
+# README.md as the home page, the `dex docs` topics as the reference) and, at
+# example/, the sample deck as a live tour. The deck is exactly what `dex init`
+# gives a new user; its diagrams come pre-rendered from scaffold/example-cache,
+# so no TeX.
+name: Website
 
 on:
   push:
@@ -35,6 +37,9 @@ jobs:
           mkdir -p "$RUNNER_TEMP/site"
           node src/cli/main.ts init --folder "$RUNNER_TEMP/site"
           node src/cli/main.ts build --folder "$RUNNER_TEMP/site" --dist "$RUNNER_TEMP/dist" --publish-notes
+      # Replaces the built site's deck index with the documentation's home page.
+      - name: Build the documentation
+        run: node scripts/site.ts "$RUNNER_TEMP/dist"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

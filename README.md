@@ -179,7 +179,7 @@ Ask who has seen a 418.
 :::
 ```
 
-Beyond plain Markdown, decks have layouts, callouts, steps revealed one at a time, live HTML/CSS demos, TikZ diagrams, speaker notes and more. **`dex docs`** prints the complete reference (the same as [docs/authoring.md](docs/authoring.md)), and the sample deck shows each feature.
+Beyond plain Markdown, decks have layouts, callouts, steps revealed one at a time, live HTML/CSS demos, TikZ diagrams, speaker notes and more. **`dex docs`** prints the complete reference, which is also [online](https://arestivo.github.io/dex/authoring/), and the sample deck shows each feature.
 
 ## Layouts
 
@@ -193,7 +193,7 @@ A layout decides where a slide's content goes. A slide picks one with `::slide{#
 | [**`section`**](https://arestivo.github.io/dex/example/#writing)<br><img src="docs/images/layouts/section.svg" width="240" alt="section: a chapter title with a short line under it, on the accent background"> | `title`, default | opening each part of a deck; `::toc` lists these slides |
 | [**`title`**](https://arestivo.github.io/dex/example/#title)<br><img src="docs/images/layouts/title.svg" width="240" alt="title: title, subtitle, body and footer, on the accent background"> | `title`, `subtitle`, default, `footer` | the first slide; empty slots show the deck's title, subtitle and author |
 
-`dex docs layouts` lists the layouts with their usage notes. Each name above links to a slide of the live tour that uses it.
+`dex docs layouts` lists the layouts with their usage notes (also [online](https://arestivo.github.io/dex/layouts/)). Each name above links to a slide of the live tour that uses it.
 
 **Need another one? Ask your agent.** Layouts are plain files, so agents create them too: say *"make a layout with a large image on the left and its caption on the right"*. The `author-layout` skill that `dex init` installs tells it how. A layout is a folder with an HTML template that places `<slot>`s, and optional CSS that only applies to that layout's slides. `dex new layout <name>` creates one for the whole content folder, and `dex new layout <name> --deck <slug>` one that only that deck can use.
 
@@ -253,7 +253,7 @@ Copy `dist/` to any web server, at any path: all links are relative. The built s
 
 ## Making it yours
 
-- **Colours.** `dex docs themes` lists the colour themes. Set the folder's default in `dex.yaml` (`theme: forest`, or `dex init --theme forest`), or one deck's with `theme:` in its front matter. `dex new theme <name>` makes your own.
+- **Colours.** `dex docs themes` lists the colour themes (also [online](https://arestivo.github.io/dex/themes/)). Set the folder's default in `dex.yaml` (`theme: forest`, or `dex init --theme forest`), or one deck's with `theme:` in its front matter. `dex new theme <name>` makes your own.
 - **Layouts.** See [Layouts](#layouts): `dex new layout <name>` makes one for the whole folder, `--deck <slug>` for one deck.
 - **Updating Dex.** After `npm update -g dex-slides`, run `dex init` again in your folder. It refreshes the agent instructions and skills, and leaves your decks, your `dex.yaml` and your own notes in `AGENTS.md` alone.
 

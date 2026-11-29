@@ -83,10 +83,11 @@ docs/                      authoring.md (the format), layouts.md, themes.md (mak
                            (retake it when the presenter window changes)
 scaffold/                  what `dex init` writes into content folders (AGENTS.block.md, skills/, example/ the sample deck,
                            example-cache/ its pre-rendered diagrams), layout/ and theme/ for `dex new`
-.github/workflows/pages.yml  publishes the sample deck to GitHub Pages on every push to main
+.github/workflows/pages.yml  publishes the website on every push to main: the docs (scripts/site.ts) and, at example/, the sample deck
 .github/workflows/release.yml  publishes the npm package on a version tag (see "Releasing")
 scripts/                   maintainer tools: example-cache.ts (re-render the sample deck's diagrams; needs TeX),
-                           pack.ts (stage the npm package in .pack/), smoke-package.ts (install and run it)
+                           pack.ts (stage the npm package in .pack/), smoke-package.ts (install and run it),
+                           site.ts + site.css (the documentation website: README.md as home, `dex docs` topics as reference)
 tsconfig.pack.json         compiles the Node code to JavaScript for the package (Node won't strip types in node_modules)
 (.pack/)                   the staged npm package: git-ignored
 tests/core, tests/client   unit tests (Vitest; client tests use happy-dom)
@@ -122,6 +123,7 @@ Installed from npm (`npm install -g dex-slides`), it is `dex`; from a clone, `no
 | `pnpm verify` | typecheck + lint + test + check and build of the fixture deck (no real content needed) |
 | `pnpm scaffold:example-cache` | re-render the sample deck's diagram for every built-in theme (needs TeX) |
 | `pnpm pack:stage` | stage the npm package in `.pack/`: Node code compiled to JS, engine folders copied |
+| `pnpm site <dir>` | build the documentation website into `<dir>` (next to a built sample deck at `<dir>/example/`); fails on broken links |
 | `pnpm test:package` | pack it, install it in a temporary prefix and run `dex` from it without TeX (needs the npm registry) |
 
 Chromium comes from `CHROMIUM_PATH` or `PATH`. Nothing downloads browsers. TeX comes from `PATH` and is only needed to render diagrams that are not in a content folder's `.dex/cache/`. TeX-dependent tests skip (with a reason) when it is missing, so run `nix develop -c pnpm test` to exercise them.
