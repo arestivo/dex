@@ -349,6 +349,58 @@ Both windows stay on the same slide and step, and every key works in either. Put
 
 ---
 
+::slide{#agents layout=section}
+
+# Working with agents
+
+What an AI agent knows to do in a Dex folder.
+
+:::notes
+`dex init` writes an `AGENTS.md` and a set of skills into the content folder. Claude Code, Codex and other coding agents read them, so they know the format and the rules before they touch a deck.
+:::
+
+---
+
+::slide{#what-agents-know}
+
+# What agents know to do
+
+| Ask for… | The agent… |
+| --- | --- |
+| a deck, or changes to one | writes the slides: permanent ids, your notes, steps only where they matter |
+| a diagram | draws it in TikZ, in the slide colours, with alt text |
+| a live example | writes a `:::demo`, so the result comes from the code shown |
+| a new kind of slide | makes a layout: template, CSS and usage notes |
+| other colours | picks a theme, or makes one that passes the contrast check |
+| a remark.js deck | recreates it in Dex, and reports what needed judgement |
+
+It learns all this from `AGENTS.md`, its skills and `dex docs`.
+
+:::notes
+Each row is backed by a skill that `dex init` installs: `author-deck` for writing, `author-layout` for layouts, `author-theme` for colours and `migrate-remark-deck` for remark.js decks. `AGENTS.md` holds the rules they share, such as never renaming a published slide id and keeping speaker notes private.
+
+Agents only change a deck's theme when you ask: the colours are your choice.
+:::
+
+---
+
+::slide{#agent-loop}
+
+# How agents check their work
+
+1. `dex check`: every mistake, with its file, line and how to fix it.
+2. `dex fit`: slides that overflow, measured in a real browser.
+3. `dex shot`: pictures of the slides, light and dark, that it looks at.
+4. A report of its judgement calls: splits, new ids, dropped content.
+
+A deck that doesn't check doesn't build.
+
+:::notes
+These are the steps an agent must finish before it says it is done. Because `dex check` explains how to fix each problem, the agent can fix its own mistakes, and you review the result instead of the process.
+:::
+
+---
+
 ::slide{#your-turn layout=center}
 
 # Make it yours
