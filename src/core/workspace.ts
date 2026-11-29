@@ -3,7 +3,7 @@
  * compiles them. Everything else in `core/` works on in-memory data.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative, resolve, sep } from 'node:path'
+import { basename, join, relative, resolve, sep } from 'node:path'
 import { type CompileResult, compileDeck, type ThemeChoice } from './compile.ts'
 import {
   DECKS_FOLDER,
@@ -16,7 +16,12 @@ import {
   TOKENS_FILE,
 } from './config.ts'
 import { type Diagnostic, DiagnosticBag } from './diagnostics.ts'
-import { createTexRenderer, type DiagramRenderer } from './diagrams/render.ts'
+import {
+  CACHE_DIR,
+  createTexRenderer,
+  type DiagramRenderer,
+  type TexRendererOptions,
+} from './diagrams/render.ts'
 import { extendLayoutSet, type LayoutSet, loadLayoutSet } from './layouts/load.ts'
 import {
   type CompiledDeck,
@@ -83,13 +88,42 @@ export function resolveOptions(options: WorkspaceOptions): ResolvedWorkspace {
 }
 
 /** The TeX diagram renderer for a content folder (palettes from the engine's tokens). */
-export function texRendererFor(options: WorkspaceOptions): DiagramRenderer {
+export function texRendererFor(
+  options: WorkspaceOptions,
+  extra: Pick<TexRendererOptions, 'onCacheFiles' | 'renderMissing'> = {},
+): DiagramRenderer {
   const resolved = resolveOptions(options)
   return createTexRenderer({
     root: resolved.root,
     decksDir: resolved.decksDir,
     tokensCss: readFileSync(join(ENGINE_ROOT, 'styles', 'tokens.css'), 'utf8'),
+    ...extra,
   })
+}
+
+export interface DiagramCacheUse {
+  /** The cache folder (absolute). */
+  readonly dir: string
+  /** File names in it that the decks use now, cached or not yet rendered. */
+  readonly inUse: ReadonlySet<string>
+  readonly diagnostics: readonly Diagnostic[]
+}
+
+/**
+ * Compiles every deck as `dex check` does, recording the cache files its
+ * diagrams use, without rendering any (no TeX): what `dex prune` keeps.
+ */
+export async function diagramCacheUse(options: WorkspaceOptions): Promise<DiagramCacheUse> {
+  const resolved = resolveOptions(options)
+  const inUse = new Set<string>()
+  const diagramRenderer = texRendererFor(resolved, {
+    renderMissing: false,
+    onCacheFiles: (files) => {
+      for (const file of files) inUse.add(basename(file))
+    },
+  })
+  const { diagnostics } = await compileWorkspace({ ...options, diagramRenderer })
+  return { dir: join(resolved.root, CACHE_DIR), inUse, diagnostics }
 }
 
 /** The engine's colour tokens: what a theme may set, with their default values. */

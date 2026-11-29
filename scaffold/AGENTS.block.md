@@ -53,6 +53,7 @@ dex new layout <name>   # create a local layout in layouts/<name>/ (--deck <slug
 dex new theme <name>    # create a local colour theme in themes/<name>/ (only when asked)
 dex init                # refresh these instructions and the skills after a Dex upgrade (keeps dex.yaml)
 dex init --theme <name> # set the folder's default theme in dex.yaml (only when asked)
+dex prune               # delete cached diagram renderings no deck uses (only when asked: they are committed)
 dex doctor              # check this machine for the tools Dex needs (Chromium, TeX) and how to install them
 ```
 

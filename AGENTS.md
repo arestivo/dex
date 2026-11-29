@@ -70,7 +70,7 @@ src/core/                  build-time engine: pure TypeScript, no Vite
   render/                    HTML pages (deck, index, error)
   compile.ts                 one deck → rendered slides + diagnostics
   workspace.ts               file-system access: find + compile decks
-  diagrams/                  ```tikz: block checks, palettes from tokens.css, figure markup + file names (pure);
+  diagrams/                  ```tikz: block checks, palettes from tokens.css, figure markup + file names, which cache files to prune (cache.ts) (pure);
                              tex.ts (XeLaTeX -> dvisvgm), render.ts (cache in .dex/cache/; palettes per theme) do I/O
 src/build/vite-plugin.ts   Vite plugin: hooks, layouts and themes CSS; wires the modules below
 src/build/dev-server.ts    `dex dev` pages: index, deck pages (or error page), deck files, diagrams
@@ -78,7 +78,7 @@ src/build/emit.ts          the files a build writes (pages, used assets, diagram
 src/build/changes.ts       what a changed file means for the dev server (hot CSS update or reload)
 src/build/site.ts          dev server / build / preview for a content folder
 src/client/                browser viewer (framework-free TS modules)
-src/cli/                   main.ts (the `dex` command), init.ts + scaffold.ts, new.ts, docs.ts, check.ts, fit.ts, shot.ts, browser.ts, doctor.ts
+src/cli/                   main.ts (the `dex` command), init.ts + scaffold.ts, new.ts, docs.ts, check.ts, fit.ts, shot.ts, prune.ts, browser.ts, doctor.ts
 src/shared/                constants used by both Node and browser code
 styles/                    global CSS (see "CSS" below)
 docs/                      authoring.md (the format), layouts.md, themes.md (making layouts/themes): printed by `dex docs`;

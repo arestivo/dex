@@ -62,6 +62,13 @@ export interface TexRendererOptions {
   /** Whether hints may offer the engine's Nix shell (default: whether it has one). */
   readonly nixShell?: boolean
   readonly concurrency?: number
+  /** Called with the cache files (absolute paths) of every block looked up (`dex prune`). */
+  readonly onCacheFiles?: (files: readonly string[]) => void
+  /**
+   * Whether to render blocks that are not cached (default true). When false,
+   * they get empty renderings, and TeX is never looked for or run.
+   */
+  readonly renderMissing?: boolean
 }
 
 export function createTexRenderer(options: TexRendererOptions): DiagramRenderer {
@@ -114,11 +121,14 @@ export function createTexRenderer(options: TexRendererOptions): DiagramRenderer 
         light: join(cacheDir, `${key}.light.svg`),
         dark: join(cacheDir, `${key}.dark.svg`),
       }
+      options.onCacheFiles?.([files.light, files.dark])
       if (existsSync(files.light) && existsSync(files.dark)) {
         return {
           svg: { light: readFileSync(files.light, 'utf8'), dark: readFileSync(files.dark, 'utf8') },
         }
       }
+
+      if (options.renderMissing === false) return { svg: { light: '', dark: '' } }
 
       // Checked once, at the first diagram that needs TeX: cached decks never touch it.
       missing ??=

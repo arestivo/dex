@@ -27,6 +27,7 @@ describe('dex --help', () => {
       'check',
       'fit',
       'shot',
+      'prune',
       'docs',
       'doctor',
     ]) {

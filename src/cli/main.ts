@@ -12,6 +12,7 @@ import { runDoctor } from './doctor.ts'
 import { runFit } from './fit.ts'
 import { runInit } from './init.ts'
 import { runNew } from './new.ts'
+import { runPrune } from './prune.ts'
 import { runShot } from './shot.ts'
 import { engineVersion } from './version.ts'
 
@@ -26,6 +27,7 @@ Commands:
   check [slug...]       validate decks (no build)
   fit [slug...]         build, then report slides whose content does not fit
   shot <slug> [id...]   save slide images (light + dark) to .dex/shots/
+  prune                 delete cached diagram renderings no deck uses (.dex/cache/)
   docs [topic]          print the reference: authoring (default), layouts, themes
   doctor                check this machine for what dex needs (Node, Chromium, TeX)
 
@@ -37,6 +39,7 @@ Options:
   --theme <name>        with init: the folder's default theme, written to dex.yaml
   --publish-notes       with build: publish every deck's speaker notes (private by default)
   --list                with docs: list the topics
+  --dry-run             with prune: only list what would be deleted
   -v, --version         print the version of Dex
   -h, --help            show this help
 `
@@ -54,6 +57,7 @@ async function main(argv: readonly string[]): Promise<number> {
       theme: { type: 'string' },
       'publish-notes': { type: 'boolean' },
       list: { type: 'boolean' },
+      'dry-run': { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
       version: { type: 'boolean', short: 'v' },
     },
@@ -95,6 +99,11 @@ async function main(argv: readonly string[]): Promise<number> {
     return 1
   }
 
+  if (values['dry-run'] !== undefined && command !== 'prune') {
+    console.error(`--dry-run only works with \`prune\`.\n\n${USAGE}`)
+    return 1
+  }
+
   switch (command) {
     case 'dev': {
       const server = await startDevServer(content, { port })
@@ -119,6 +128,8 @@ async function main(argv: readonly string[]): Promise<number> {
       return runFit(content, args)
     case 'shot':
       return runShot(content, args)
+    case 'prune':
+      return runPrune(content, args, { dryRun: values['dry-run'] === true })
     case 'doctor':
       return runDoctor()
     case 'docs':

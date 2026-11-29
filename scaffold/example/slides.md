@@ -320,7 +320,7 @@ A `:::demo` holds an `html` block and an optional `css` block. It shows them, an
 :::notes
 TikZ diagrams are rendered when the site is built, in the slide colours (`DexAccent`, `DexSurface`…), once for light and once for dark mode. Press `d` to see the switch. The `alt` text is required: it is what screen readers read.
 
-Rendered diagrams are cached in `.dex/cache/`: commit that folder, and building needs TeX only for new diagrams.
+Rendered diagrams are cached in `.dex/cache/`: commit that folder, and building needs TeX only for new diagrams. Old renderings stay there when a diagram changes: `dex prune` deletes the ones no deck uses.
 :::
 
 ---

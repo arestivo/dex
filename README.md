@@ -252,7 +252,7 @@ dex build            # the site in ./dist (or --dist ~/www/slides)
 dex preview          # serve dist/ like a plain web server
 ```
 
-Copy `dist/` to any web server, at any path: all links are relative. The built site has an index page listing your decks. Commit `.dex/cache/` with your decks: it holds the rendered diagrams, so other machines build without TeX.
+Copy `dist/` to any web server, at any path: all links are relative. The built site has an index page listing your decks. Commit `.dex/cache/` with your decks: it holds the rendered diagrams, so other machines build without TeX. Renderings of old versions of a diagram stay there until you run `dex prune`, which deletes the ones no deck uses (`dex prune --dry-run` lists them first).
 
 ## Making it yours
 

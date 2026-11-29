@@ -197,3 +197,28 @@ describe('diagram cache with themes', () => {
     expect(jobs).toHaveLength(2)
   })
 })
+
+describe('diagram cache lookups (dex prune)', () => {
+  it('reports the files a render writes', async () => {
+    const seen: string[] = []
+    await renderer({ onCacheFiles: (files) => seen.push(...files) })('talk', [A, B])
+    const written = readdirSync(join(root, CACHE_DIR)).map((name) => join(root, CACHE_DIR, name))
+    expect([...seen].sort()).toEqual(written.sort())
+  })
+
+  it('reports uncached blocks without rendering them or looking for TeX', async () => {
+    await renderer()('talk', [A])
+    jobs = []
+    const seen: string[] = []
+    const lookup = renderer({
+      renderMissing: false,
+      path: '',
+      onCacheFiles: (files) => seen.push(...files),
+    })
+    const outcomes = await lookup('talk', [A, B])
+    expect(jobs).toEqual([])
+    expect(outcomes.every((outcome) => 'svg' in outcome)).toBe(true)
+    expect(seen).toHaveLength(4)
+    expect(readdirSync(join(root, CACHE_DIR))).toHaveLength(2)
+  })
+})

@@ -360,7 +360,7 @@ The TikZ libraries `arrows.meta`, `positioning`, `calc`, `fit`, `backgrounds` an
 
 **Errors.** TeX errors appear in `dex check` at the line of `slides.md` (or of the preamble) where they happen. A preamble error is reported once, on the preamble file.
 
-**Cache.** Rendered diagrams are stored in `.dex/cache/`. Commit that folder: building then needs TeX only for new or changed diagrams, and `dex check` says when TeX is missing.
+**Cache.** Rendered diagrams are stored in `.dex/cache/`. Commit that folder: building then needs TeX only for new or changed diagrams, and `dex check` says when TeX is missing. Old renderings stay there after a diagram, preamble or theme changes: `dex prune` deletes the ones no deck uses (`--dry-run` only lists them). It needs no TeX, and refuses while any deck has errors.
 
 **Look at them.** `dex shot <deck> <slide-id>` saves the slide as an image in light and dark mode (`.dex/shots/<deck>/<slide-id>-light.png` and `-dark.png`). Check that labels fit their boxes, arrows don't cross boxes, and both modes read well.
 
