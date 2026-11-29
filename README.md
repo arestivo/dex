@@ -103,9 +103,15 @@ sudo tlmgr install standalone pgf pgfplots fontspec fira dvisvgm
 The engine's flake has everything: Node.js 24, TeX and, on Linux, Chromium. It needs [flakes](https://nixos.wiki/wiki/Flakes) enabled.
 
 ```sh
-nix develop github:arestivo/dex      # a shell with Node.js, TeX and Chromium
-npm config set prefix ~/.local       # once: npm can't install into /nix/store
-npm install -g dex-slides            # dex goes to ~/.local/bin: put it on your PATH
+nix develop github:arestivo/dex
+```
+
+This opens a new shell with Node.js, TeX and Chromium. Run the rest inside it (one line at a time, or after the shell has started):
+
+```sh
+npm config set prefix ~/.local         # once: npm can't install into /nix/store
+export PATH="$HOME/.local/bin:$PATH"   # add this line to your shell profile too
+npm install -g dex-slides
 dex doctor
 ```
 
