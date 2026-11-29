@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-Dex turns Markdown into slide decks: static pages that work on any web server, in print, and even without JavaScript. Every slide has a permanent id, so a link like `/http/#cors-preflight` keeps working however the deck changes.
+Dex turns Markdown into slide decks: static pages that work on any web server, in print, and even without JavaScript. Every slide has a permanent id, so a link to a slide (`/<deck>/#<slide-id>`, such as `/http/#cors-preflight` for the `cors-preflight` slide of an `http` deck) keeps working however the deck changes.
 
 **[See it live: a tour of Dex](https://arestivo.github.io/dex/example/)**, the sample deck, with each feature on a slide next to the Markdown that makes it. Press `?` there for the keys, and `s` for its speaker notes.
 
@@ -235,12 +235,15 @@ Both windows stay on the same slide and step, and every key works in either, so 
 ## Checking
 
 ```sh
-dex check            # every deck: errors and warnings, with file, line and how to fix
-dex check http       # one deck
-dex fit              # slides whose content overflows (needs Chromium)
-dex shot http        # images of every slide, light and dark, in .dex/shots/http/
-dex shot http status-codes
+dex check                      # every deck: errors and warnings, with file, line and how to fix
+dex check <deck>...            # only these decks
+dex fit                        # slides whose content overflows (needs Chromium)
+dex fit <deck>...              # only these decks
+dex shot <deck>                # images of every slide, light and dark, in .dex/shots/<deck>/
+dex shot <deck> <slide-id>...  # images of some slides
 ```
+
+`<deck>` is the deck's folder name in `decks/` (also its URL: `decks/http/` is `/http/`), and `<slide-id>` a slide's id, from its `::slide{#id}` line. For example, `dex shot http status-codes`.
 
 ## Publishing
 
