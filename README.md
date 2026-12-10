@@ -100,22 +100,33 @@ sudo tlmgr install standalone pgf pgfplots fontspec fira dvisvgm
 
 ### Nix and NixOS
 
-The engine's flake has everything: Node.js 24, TeX and, on Linux, Chromium. It needs [flakes](https://nixos.wiki/wiki/Flakes) enabled.
+The engine's flake builds the `dex` command. It needs [flakes](https://nixos.wiki/wiki/Flakes) enabled.
 
 ```sh
-nix develop github:arestivo/dex
+nix run github:arestivo/dex -- doctor      # try it without installing
+nix profile install github:arestivo/dex    # or install it for your user
 ```
 
-This opens a new shell with Node.js, TeX and Chromium. Run the rest inside it (one line at a time, or after the shell has started):
+On NixOS or with Home Manager, add the flake as an input and its package to your packages, with Chromium and TeX next to it (Dex finds both on your `PATH`):
 
-```sh
-npm config set prefix ~/.local         # once: npm can't install into /nix/store
-export PATH="$HOME/.local/bin:$PATH"   # add this line to your shell profile too
-npm install -g dex-slides
-dex doctor
+```nix
+# flake.nix
+inputs.dex = {
+  url = "github:arestivo/dex";
+  inputs.nixpkgs.follows = "nixpkgs";
+};
+
+# a module that receives `dex` (for example through specialArgs)
+environment.systemPackages = [     # or home.packages
+  dex.packages.${pkgs.stdenv.hostPlatform.system}.default
+  pkgs.chromium
+  (pkgs.texliveSmall.withPackages (ps: [
+    ps.standalone ps.pgf ps.pgfplots ps.fontspec ps.xetex ps.dvisvgm ps.fira
+  ]))
+];
 ```
 
-Run `dex` from that shell: Chromium and TeX are only there. On macOS, the shell has no Chromium: install Google Chrome and set `CHROMIUM_PATH` as in the macOS steps.
+`nix flake update dex` updates it. On macOS, install Google Chrome and set `CHROMIUM_PATH` as in the macOS steps.
 
 ### Windows
 

@@ -93,6 +93,7 @@ scripts/                   maintainer tools: example-cache.ts (re-render the sam
                            site.ts + site.css (the documentation website: README.md as home, `dex docs` topics as reference)
 tsconfig.pack.json         compiles the Node code to JavaScript for the package (Node won't strip types in node_modules)
 (.pack/)                   the staged npm package: git-ignored
+nix/package.nix            the flake's `dex` package (`nix run github:arestivo/dex`): pack.ts's output plus runtime dependencies
 tests/core, tests/client   unit tests (Vitest; client tests use happy-dom)
 tests/e2e                  browser tests against the built site
 tests/fixtures             committed content folders for tests (viewer/ feeds the e2e suite)
@@ -141,6 +142,7 @@ The engine is published to npm as **`dex-slides`** (the command is `dex`). The p
 - A new engine folder the command reads at run time must be added to `COPIED` in `scripts/pack.ts`.
 - Don't build `.ts` file paths at run time in Node code (they don't exist in the package), except the viewer entry Vite serves.
 - Run `pnpm test:package` after changing any of the above.
+- The flake's package (`nix/package.nix`) builds the same staged package from `pnpm-lock.yaml`. When the lock file changes, update the `hash` of its `fetchPnpmDeps` (`nix build` fails and prints the new one) and check that `nix build` passes.
 
 To release: bump `version` in `package.json`, commit, `git tag v<version>`, push the commit and the tag. `.github/workflows/release.yml` runs `verify`, `test:e2e` and `test:package`, then publishes with provenance (npm trusted publishing, or an `NPM_TOKEN` secret). Agents release only when asked.
 
@@ -213,7 +215,7 @@ slides.md ─► front matter + split on `---` ─► per slide: mdast (remark +
 
 ### What to commit
 
-- Engine only: code, layouts, styles, docs, specs, test fixtures, config, and `pnpm-lock.yaml` whenever `package.json` changes.
+- Engine only: code, layouts, styles, docs, specs, test fixtures, config, and `pnpm-lock.yaml` whenever `package.json` changes (with the new dependency hash in `nix/package.nix`).
 - **Never** `decks/`, `dist/`, `node_modules/`, `.claude/settings.local.json`, credentials or other secrets. Content belongs in content folders (see [Engine vs content](#engine-vs-content)).
 - Stage files explicitly and review `git diff --staged` before committing. Don't use `git add -A` blindly.
 
